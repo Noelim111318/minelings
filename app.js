@@ -1,7 +1,7 @@
 /* Minelings — tout le jeu. La coque PWA vient de engine/ (ne pas modifier ici). */
 {
 'use strict';
-const APP_VERSION='v1.2.1';
+const APP_VERSION='v1.3.0';
 const $=i=>document.getElementById(i),E=window.AppEngine;
 let mode='start';
 /* ---------- Coque PWA : pwa-engine (stockage, mises à jour, installation, journal) ---------- */
@@ -16,12 +16,12 @@ const TXT={
 fr:{saved:'Sauvés',lost:'Perdus',finish:'Terminer',retry:'Rejouer',skip:"Sans aide",play:'Jouer',again:'Rejouer',level:'Niveau',nextL:'Niveau suivant',menu:'Menu',lang:'English',
  pitch:'La grotte est noire. Guide les mineurs vers la sortie : ils n’éclairent que devant eux.',
  tunnel:'Tunnel',hole:'Trou',ladder:'Échelle',bridge:'Pont',block:'Bloquer',torch:'Torche',pause:'Pause',go:'Jouer',fast:'Vite',son:'Son',soff:'Muet',
- h:[['Un ravin ! Choisis Pont, puis touche le mineur fléché.','Vite, retiens les autres : choisis Bloquer et touche le mineur suivant.','Le pont est fini. Touche le bloqueur pour le libérer.','Un mur ! Choisis Tunnel, puis touche le mineur : il creusera en y arrivant.','Un bord, et tout est noir en bas. Choisis Torche pour éclairer plus loin.','Trop haut ! Mais il y a une corniche dessous. Choisis Trou pour descendre avant le bord.'],['Un mur ! Choisis Tunnel, puis touche le mineur fléché.','Mur fissuré = ravin derrière ! Choisis Pont et retouche le même mineur : il enchaînera tout seul.','Retiens les autres : choisis Bloquer et touche le mineur suivant.','Ce cristal est trop dur à creuser. Choisis Trou pour passer par en dessous.','Un fossé ! Choisis Échelle pour remonter.','Il y a encore un ravin là-haut. Donne-lui Pont en avance.','La voie est libre ! Touche le bloqueur pour le libérer.']],intro:{2:'Un mur fissuré cache un ravin… Regarde bien des deux côtés.',3:'On part vers la gauche ! Le cristal ne se creuse pas, même au sol.',4:'Cette fois, il faut monter.',5:'Le grand noir ! Envoie un seul mineur préparer le chemin.',6:'Deux ravins à la suite. Sur le pilier, il faudra faire vite, ou mettre en pause.',7:'La salle du bas est trop profonde pour sauter. Une échelle dans le trou amortit la chute, même si on creuse encore dessous.',8:'Regarde bien les murs et le sol avant de creuser.',9:'Un seul mineur, six métiers à la suite. Prépare ses ordres d’avance.',10:'Tout en haut à gauche, et presque pas de place entre deux obstacles.',11:'Le cœur de la montagne. Tout ce que tu sais faire, et rien de trop.'},diff:['Facile','Moyen','Difficile','Expert'],gem:'Trésor !',gemY:'Coffre trouvé !',gemN:'Il reste un coffre à trouver.',ok:'OK',sure:'Sûr ?',install:'Installer',later:'Plus tard',ios:'Sur iPhone ou iPad : touche Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».',stuck:'Un mineur est coincé ! Choisis Échelle, puis touche-le.',
+ h:[['Un ravin ! Choisis Pont, puis touche le mineur fléché.','Vite, retiens les autres : choisis Bloquer et touche le mineur suivant.','Le pont est fini. Touche le bloqueur pour le libérer.','Un mur ! Choisis Tunnel, puis touche le mineur : il creusera en y arrivant.','Un bord, et tout est noir en bas. Choisis Torche pour éclairer plus loin.','Trop haut ! Mais il y a une corniche dessous. Choisis Trou pour descendre avant le bord.'],['Un mur ! Choisis Tunnel, puis touche le mineur fléché.','Mur fissuré = ravin derrière ! Choisis Pont et retouche le même mineur : il enchaînera tout seul.','Retiens les autres : choisis Bloquer et touche le mineur suivant.','Ce cristal est trop dur à creuser. Choisis Trou pour passer par en dessous.','Un fossé ! Choisis Échelle pour remonter.','Il y a encore un ravin là-haut. Donne-lui Pont en avance.','La voie est libre ! Touche le bloqueur pour le libérer.']],intro:{2:'Un mur fissuré cache un ravin… Regarde bien des deux côtés.',3:'On part vers la gauche ! Le cristal ne se creuse pas, même au sol.',4:'Cette fois, il faut monter.',5:'Le grand noir ! Envoie un seul mineur préparer le chemin.',6:'Deux ravins à la suite. Sur le pilier, il faudra faire vite, ou mettre en pause.',7:'La salle du bas est trop profonde pour sauter. Creuse un trou, puis donne l’échelle au mineur suivant : il la posera au bord pour descendre.',8:'Regarde bien les murs et le sol avant de creuser.',9:'Un seul mineur, six métiers à la suite. Prépare ses ordres d’avance.',10:'Tout en haut à gauche, et presque pas de place entre deux obstacles.',11:'Le cœur de la montagne. Tout ce que tu sais faire, et rien de trop.'},diff:['Facile','Moyen','Difficile','Expert'],gem:'Trésor !',gemY:'Coffre trouvé !',gemN:'Il reste un coffre à trouver.',ok:'OK',sure:'Sûr ?',install:'Installer',later:'Plus tard',ios:'Sur iPhone ou iPad : touche Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».',stuck:'Un mineur est coincé ! Choisis Échelle, puis touche-le.',
  wide:'Vue large',near:'Vue proche',off:n=>`Voir les ${n} mineurs hors de l’écran`,win:'Bravo !',lose:'Presque !',res:(s,n)=>`${s} mineur${s>1?'s':''} sauvé${s>1?'s':''} sur 20.`,next:n=>` Encore ${n} pour la prochaine étoile.`,need:' Il en faut 12 pour gagner.',best:b=>` Ton record : ${b}.`},
 en:{saved:'Saved',lost:'Lost',finish:'Finish',retry:'Restart',skip:'No tips',play:'Play',again:'Play again',level:'Level',nextL:'Next level',menu:'Menu',lang:'Français',
  pitch:'The cave is pitch dark. Guide the miners to the exit: they only light what is ahead of them.',
  tunnel:'Tunnel',hole:'Hole',ladder:'Ladder',bridge:'Bridge',block:'Block',torch:'Torch',pause:'Pause',go:'Play',fast:'Fast',son:'Sound',soff:'Muted',
- h:[['A chasm! Pick Bridge, then tap the miner with the arrow.','Quick, hold the others back: pick Block and tap the next miner.','The bridge is done. Tap the blocker to let him go.','A wall! Pick Tunnel, then tap the miner: he will dig when he gets there.','An edge, and it is all dark below. Pick Torch to throw some light.','Too high! But there is a ledge below. Pick Hole to go down before the edge.'],['A wall! Pick Tunnel, then tap the miner with the arrow.','Cracked wall = chasm behind! Pick Bridge and tap the same miner again: he will do both.','Hold the others back: pick Block and tap the next miner.','This crystal is too hard to dig. Pick Hole to go underneath.','A pit! Pick Ladder to climb out.','There is another chasm up there. Give him Bridge in advance.','The way is clear! Tap the blocker to let him go.']],intro:{2:'A cracked wall hides a chasm… Look carefully on both sides.',3:'We are heading left! Crystal cannot be dug, not even in the floor.',4:'This time, you have to go up.',5:'The great dark! Send a single miner to prepare the way.',6:'Two chasms in a row. On the pillar, be quick, or pause the game.',7:'The lower hall is too deep to jump. A ladder in the hole softens the fall, even if you keep digging below it.',8:'Look closely at the walls and the floor before digging.',9:'One miner, six jobs in a row. Give him orders in advance.',10:'Up to the top left, with hardly any room between two obstacles.',11:'The heart of the mountain. Everything you know, and nothing to spare.'},diff:['Easy','Medium','Hard','Expert'],gem:'Treasure!',gemY:'Chest found!',gemN:'There is still a chest to find.',ok:'OK',sure:'Sure?',install:'Install',later:'Later',ios:'On iPhone or iPad: tap Share (the square with an arrow), then “Add to Home Screen”.',stuck:'A miner is stuck! Pick Ladder, then tap him.',
+ h:[['A chasm! Pick Bridge, then tap the miner with the arrow.','Quick, hold the others back: pick Block and tap the next miner.','The bridge is done. Tap the blocker to let him go.','A wall! Pick Tunnel, then tap the miner: he will dig when he gets there.','An edge, and it is all dark below. Pick Torch to throw some light.','Too high! But there is a ledge below. Pick Hole to go down before the edge.'],['A wall! Pick Tunnel, then tap the miner with the arrow.','Cracked wall = chasm behind! Pick Bridge and tap the same miner again: he will do both.','Hold the others back: pick Block and tap the next miner.','This crystal is too hard to dig. Pick Hole to go underneath.','A pit! Pick Ladder to climb out.','There is another chasm up there. Give him Bridge in advance.','The way is clear! Tap the blocker to let him go.']],intro:{2:'A cracked wall hides a chasm… Look carefully on both sides.',3:'We are heading left! Crystal cannot be dug, not even in the floor.',4:'This time, you have to go up.',5:'The great dark! Send a single miner to prepare the way.',6:'Two chasms in a row. On the pillar, be quick, or pause the game.',7:'The lower hall is too deep to jump. Dig a hole, then give the ladder to the next miner: he will set it at the edge to climb down.',8:'Look closely at the walls and the floor before digging.',9:'One miner, six jobs in a row. Give him orders in advance.',10:'Up to the top left, with hardly any room between two obstacles.',11:'The heart of the mountain. Everything you know, and nothing to spare.'},diff:['Easy','Medium','Hard','Expert'],gem:'Treasure!',gemY:'Chest found!',gemN:'There is still a chest to find.',ok:'OK',sure:'Sure?',install:'Install',later:'Later',ios:'On iPhone or iPad: tap Share (the square with an arrow), then “Add to Home Screen”.',stuck:'A miner is stuck! Pick Ladder, then tap him.',
  wide:'Zoom out',near:'Zoom in',off:n=>`Show ${n} miners off screen`,win:'Well done!',lose:'So close!',res:s=>`${s} miners saved out of 20.`,next:n=>` ${n} more for the next star.`,need:' You need 12 to win.',best:b=>` Your best: ${b}.`}};
 const store=E.store;
 let lang=store.load('lang',null)||((navigator.language||'fr').startsWith('fr')?'fr':'en');
@@ -196,8 +196,22 @@ function climbTop(m,d){
   let ok=true;for(let h=1;h<13&&ok;h++)if(solid(wx,y-h)||solid(wx+m.dir*2,y-h))ok=false;
   if(ok)return{x:m.x,wx:wx+m.dir,dir:m.dir,top:y,bot:m.y}}
  return null}
-const ladderAt=m=>ladders.find(l=>l.dir===m.dir&&Math.abs(l.x-m.x)<=2.5&&m.y>l.top+5&&m.y<=l.bot+5);
+// une échelle posée d'en haut ne se remonte que si un mur barre la route : sinon on passe dessous
+const ladderAt=m=>ladders.find(l=>l.dir===m.dir&&Math.abs(l.x-m.x)<=2.5&&m.y>l.top+5&&m.y<=l.bot+5&&(!l.haut||wallAhead(m,9)));
 const startClimb=(m,l)=>{m.s='climb';m.l=l;m.x=l.x;m.nt=0};
+// bord : rien sous le prochain pas (même mesure que walk)
+const edge=m=>{const nx=m.x+m.dir*WALK;for(let k=-1;k<5;k++)if(solid(nx,m.y+k))return false;return true};
+// sol sous un point ; 0 = sans fond (ravin ou eau)
+const ground0=(x,y)=>{while(y<H&&!solid(x,y))y++;return y>=166&&at(x,y)===HARD||y>=H?0:y};
+// échelle vers le bas : seulement si la chute serait mortelle et qu'il y a un sol
+function dropLadder(m){
+ if(!edge(m))return null;
+ const nx=m.x+m.dir*WALK,b=ground0(nx,m.y+5);if(!b||b-m.y<=FATAL-2)return null;
+ for(let k=4;k>=0;k--){const x=Math.round(nx+m.dir*k),g=ground0(x,m.y-1);if(g>=b-4)return{x,wx:Math.round(m.x)-m.dir,dir:-m.dir,top:m.y,bot:g,haut:1}}
+ return null}
+// échelle déjà en place juste devant le bord
+const below=m=>ladders.find(l=>{const d=(l.x-m.x)*m.dir;if(d<-1||d>14||Math.abs(l.top-m.y)>6||l.bot-m.y<10)return false;for(let k=1;k<=d;k++)if(solid(m.x+m.dir*k,m.y-4))return false;return true});
+const startDown=(m,l,after)=>{m.after=after;m.s='desc';m.l=l;m.nt=0};
 function walk(m){
  for(const b of M)if(b.s==='block'&&b!==m&&Math.abs(b.y-m.y)<14){const g=(b.x-m.x)*m.dir;if(g>0&&g<7){m.dir*=-1;m.nt=0;return}}
  const l=ladderAt(m);if(l)return startClimb(m,l);
@@ -205,21 +219,23 @@ function walk(m){
  if(solid(nx+m.dir*2,m.y-7)||solid(nx+m.dir*2,m.y-11)){turn(m);return}
  let y=m.y;
  if(solid(nx,y-1)){let k=1;while(k<6&&solid(nx,y-1-k))k++;if(k>5){turn(m);return}y-=k}
- else{let k=0;while(k<5&&!solid(nx,y+k))k++;if(k>4){m.x=nx;m.fy=y;m.v=.6;m.after=armed(m)?m.s:'walk';m.s='fall';return}y+=k}
+ else{let k=0;while(k<5&&!solid(nx,y+k))k++;if(k>4){const l=below(m);if(l)return startDown(m,l,armed(m)?m.s:'walk');m.x=nx;m.fy=y;m.v=.6;m.after=armed(m)?m.s:'walk';m.s='fall';return}y+=k}
  m.x=nx;m.y=y;
 }
 function upd(m){
  m.t++;if(m.no)m.no--;const was=m.s;
  if(m.s==='gone')return;
  if(m.s==='in'){if(m.t>26){m.s='gone';saved++;beep(660,.09);setTimeout(()=>beep(990,.12),80);ui()}return}
- if(m.s!=='fall'&&m.s!=='build'&&m.s!=='down'&&m.s!=='climb'&&!solid(m.x,m.y)&&!solid(m.x,m.y+1)){if(m.s==='block')stock.block++;m.fy=m.y;m.v=.6;m.after=armed(m)?m.s:'walk';m.s='fall';ui()}
+ if(m.s!=='fall'&&m.s!=='build'&&m.s!=='down'&&m.s!=='climb'&&m.s!=='desc'&&!solid(m.x,m.y)&&!solid(m.x,m.y+1)){if(m.s==='block')stock.block++;m.fy=m.y;m.v=.6;m.after=armed(m)?m.s:'walk';m.s='fall';ui()}
  switch(m.s){
  case'walk':walk(m);break;
  case'arm':{
   let k=0;const ex=m.x+m.dir*3;while(k<9&&!solid(ex,m.y+k))k++;
   if(k>8&&!solid(ex,m.y-3)){m.s='build';m.t=0;m.n=0;m.bx=m.x+m.dir}else walk(m);break}
- case'armL':{const d=wallAhead(m,3),l=d&&!ladderAt(m)&&climbTop(m,d);if(l){ladders.push(l);beep(300,.2,'square',600);startClimb(m,l)}else{walk(m);if(m.s==='climb'){stock.ladder++;ui()}}break}
+ case'armL':{const d=wallAhead(m,3),l=d&&!ladderAt(m)&&climbTop(m,d);if(l){ladders.push(l);beep(300,.2,'square',600);startClimb(m,l);break}const b=!d&&!below(m)&&dropLadder(m);if(b){ladders.push(b);beep(600,.2,'square',300);startDown(m,b,'walk')}else{walk(m);if(m.s==='climb'){stock.ladder++;ui()}}break}
  case'climb':m.y-=.45;if(m.t%14===0)beep(260+(m.l.bot-m.y)*4,.03);if(m.y<=m.l.top){m.y=m.l.top;m.x=m.l.wx;m.s='walk'}break;
+ case'desc':{const l=m.l,o=l.x-m.x;m.x+=Math.sign(o)*Math.min(.6,Math.abs(o));m.y+=.6;if(m.t%14===0)beep(260+(l.bot-m.y)*4,.03);
+  if(m.y>=l.bot||m.y>l.top+3&&solid(m.x,Math.floor(m.y))){m.y=Math.min(l.bot,Math.floor(m.y));m.s=m.after||'walk'}break}
  case'armT':{const d=wallAhead(m,7);if(d&&at(m.x+m.dir*7,m.y-8)!==HARD){m.s='bash';m.t=0}else{const o=m.dir,h=at(m.x+o*4,m.y-8)===HARD;walk(m);if(h&&m.dir!==o){m.dir=o;nope(m);m.dir=-o}}break}
  case'build':
   if(m.t%15===0){
@@ -255,7 +271,7 @@ function upd(m){
   break}
  }
  // enchaîne l'ordre d'avance ; après un pont ou une échelle, s'éloigne d'abord un peu du bord
- if(m.q&&m.s==='walk'){if(was==='build'||was==='climb')m.qw=30;if(m.qw>0)m.qw--;else{const j=m.q;m.q=null;begin(m,j)}}
+ if(m.q&&m.s==='walk'){if(was==='build'||was==='climb'||was==='desc')m.qw=30;if(m.qw>0)m.qw--;else{const j=m.q;m.q=null;begin(m,j)}}
  if((m.s==='walk'||armed(m))&&Math.abs(m.x-EXIT.x)<2&&Math.abs(m.y-EXIT.y)<12){drop(m);m.s='in';m.t=0}
 }
 function torchStep(t){
@@ -287,7 +303,7 @@ const LEVELS=[
   {job:'free',who:()=>bridges&&front(m=>m.s==='block'&&m.x<180)},
   {job:'tunnel',who:()=>front(m=>free(m)&&m.dir>0&&m.x>240&&m.x<272)},
   {job:'torch',who:()=>front(m=>free(m)&&m.dir>0&&m.x>392&&m.x<440&&m.y<90)},
-  {job:'hole',who:()=>{const m=front(m=>free(m)&&m.x>354&&m.x<478&&m.y<90);return m&&(torchDown&&m.x>360||m.x>428)?m:null}}]},
+  {job:'hole',who:()=>{if(ladders.some(l=>l.haut))return null;const m=front(m=>free(m)&&m.x>354&&m.x<478&&m.y<90);return m&&(torchDown&&m.x>360||m.x>428)?m:null}}]},
 { // 2 : enchaîner, tunnel + pont puis échelle + pont
  lift:[42,46],exit:[596,66],cracks:[[130,176,22,92]],pools:[[176,214],[520,558]],tint:[.78,1.04,.98],stock:{tunnel:2,hole:2,ladder:3,bridge:3,block:3,torch:3},
  carve(c){
@@ -367,7 +383,7 @@ const LEVELS=[
    if(x>=500&&x<622)c(x,58+t,98+f)}
   chasm(150,190,50,c);chasm(218,258,50,c)},
  props(prop,cry){prop(70,28,66);prop(290,28,66);prop(410,64,102);prop(530,64,102);cry(110,65,0);cry(204,65,2);cry(330,101,1);cry(450,101,0);cry(560,101,1)},steps:[]},
-{ // 8 : le puits est trop profond, une échelle amortit la chute
+{ // 8 : la salle est trop profonde, il faut un trou puis une échelle pour descendre
  lift:[50,32],exit:[566,130],pools:[],tint:[.86,1.08,.8],stock:{tunnel:2,hole:3,ladder:2,bridge:1,block:2,torch:3},
  carve(c){
   for(let x=10;x<630;x++){const f=n1(x+640,17)*2-1,t=n1(x+350,13)*8-4;
@@ -522,7 +538,7 @@ function miner(m){
  else if(m.s==='down'){const u=(m.t>>2)%3;R(2,-6+u,1,6,'#a06a45');R(0,-1+u,5,2,'#dfe6f2')}
  else if(m.s==='build'||m.s==='arm'){R(-1,-17+bob,8,2,'#c4864e');R(-1,-16+bob,8,1,'#784830')}
  else if(m.s==='armL'){R(-5,-18+bob,10,1,'#c9853f');R(-5,-15+bob,10,1,'#c9853f');for(let i=-3;i<5;i+=3)R(i,-17+bob,1,2,'#f0b878')}
- else if(m.s==='climb'){const u=(m.t>>3)%2;R(3,-12+u*2,3,2,'#f3b98f');R(3,-8-u*2,3,2,'#f3b98f')}
+ else if(m.s==='climb'||m.s==='desc'){const u=(m.t>>3)%2;R(3,-12+u*2,3,2,'#f3b98f');R(3,-8-u*2,3,2,'#f3b98f')}
  else if(m.s==='armT'){R(-3,-18+bob,8,1,'#a06a45');R(4,-20+bob,2,5,'#dfe6f2')}
  else if(m.s==='throw'){R(-5,-12+(m.t<14?0:4),2,4,'#f3b98f');if(m.t<14)R(-6,-15,3,3,'#ffd166')}
  else if(m.s==='fall'){R(-5,-11,2,3,'#f3b98f');R(4,-11,2,3,'#f3b98f')}
