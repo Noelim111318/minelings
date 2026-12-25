@@ -1,7 +1,7 @@
 /* Minelings — tout le jeu. La coque PWA vient de engine/ (ne pas modifier ici). */
 {
 'use strict';
-const APP_VERSION='v1.3.0';
+const APP_VERSION='v1.3.1';
 const $=i=>document.getElementById(i),E=window.AppEngine;
 let mode='start';
 /* ---------- Coque PWA : pwa-engine (stockage, mises à jour, installation, journal) ---------- */
@@ -272,7 +272,7 @@ function upd(m){
  }
  // enchaîne l'ordre d'avance ; après un pont ou une échelle, s'éloigne d'abord un peu du bord
  if(m.q&&m.s==='walk'){if(was==='build'||was==='climb'||was==='desc')m.qw=30;if(m.qw>0)m.qw--;else{const j=m.q;m.q=null;begin(m,j)}}
- if((m.s==='walk'||armed(m))&&Math.abs(m.x-EXIT.x)<2&&Math.abs(m.y-EXIT.y)<12){drop(m);m.s='in';m.t=0}
+ if((m.s==='walk'||armed(m))&&Math.abs(m.x-EXIT.x)<2&&Math.abs(m.y-EXIT.y)<12){/* métier pas encore utilisé : rendu */if(armed(m))stock[DOING[m.s]]++;drop(m);m.s='in';m.t=0;ui()}
 }
 function torchStep(t){
  t.t++;if(t.rest)return;t.vy+=.05;const nx=t.x+t.vx;if(solid(nx,t.y))t.vx*=-.35;else t.x=nx;
