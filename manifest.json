@@ -3,8 +3,8 @@
  "short_name": "Minelings",
  "description": "Guide de petits mineurs dans une grotte noire : ils n'éclairent que devant eux.",
  "lang": "fr",
- "id": "./",
- "start_url": "./",
+ "id": "/minelings/",
+ "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
@@ -31,5 +31,6 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "version": "v1.1.0"
 }

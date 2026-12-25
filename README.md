@@ -17,10 +17,21 @@ Puis ouvrir <http://localhost:8000>.
 
 Settings > Pages > Deploy from a branch > `main` / `(root)`.
 
-Tous les chemins sont relatifs : le jeu marche aussi dans un sous-dossier. Penser à changer `VERSION` dans `sw.js` à chaque mise à jour.
+Tous les chemins sont relatifs : le jeu marche aussi dans un sous-dossier.
+
+## Livrer une nouvelle version
+
+```
+./tools/bump-version.sh vX.Y.Z      # version partout, sinon les joueurs gardent l'ancienne
+./tools/check-app.sh --compat HEAD  # versions, fichiers hors ligne, identifiants
+```
+
+Une mise à jour ne s'applique que depuis le menu, jamais en pleine partie.
 
 ## Fichiers
 
-- `index.html` : tout le jeu (les niveaux sont dans `LEVELS`)
-- `sw.js`, `manifest.webmanifest`, `icons/` : installation et mode hors ligne
+- `index.html` : page et styles ; `app.js` : tout le jeu (les niveaux sont dans `LEVELS`)
+- `engine/` : moteur pwa-engine, copié tel quel (ne pas le modifier ici)
+- `service-worker.js`, `manifest.json`, `icons/` : installation et mode hors ligne
+- `diag.html` : diagnostic (versions, cache, erreurs), ouvert en touchant le numéro de version du menu
 - `fonts/` : polices Pixelify Sans et Fredoka, sous licence OFL (voir les fichiers `OFL-*.txt`)
