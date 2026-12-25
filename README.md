@@ -2,7 +2,8 @@
 
 Un petit jeu de réflexion pour toute la famille, dès 8 ans. Des mineurs avancent tout seuls dans une grotte noire et n'éclairent que devant eux. Donne-leur des métiers pour en ramener au moins 12 sur 20 à la sortie.
 
-- 12 niveaux, de Facile à Expert, en français et en anglais
+- 16 niveaux, de Facile à Expert, en français et en anglais
+- Retour en arrière de 10 secondes, indices à la demande, casques et lampes à gagner dans les coffres
 - Fonctionne au doigt ou à la souris, installable, jouable hors ligne
 
 ## Lancer le jeu en local
@@ -30,7 +31,7 @@ Une mise à jour ne s'applique que depuis le menu, jamais en pleine partie.
 
 ## Fichiers
 
-- `index.html` : page et styles ; `app.js` : tout le jeu (les niveaux sont dans `LEVELS`)
+- `index.html` : page et styles ; `app.js` : tout le jeu (niveaux dans `LEVELS`, étapes du bouton Indice dans `GUIDE`, ordre d'affichage dans `ORDRE` ; l'`id` d'un niveau ne change jamais, il sert à enregistrer étoiles et coffres)
 - `engine/` : moteur pwa-engine, copié tel quel (ne pas le modifier ici)
 - `service-worker.js`, `manifest.json`, `icons/` : installation et mode hors ligne
 - `diag.html` : diagnostic (versions, cache, erreurs), ouvert en touchant le numéro de version du menu
