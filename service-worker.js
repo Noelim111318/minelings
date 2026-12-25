@@ -2,11 +2,12 @@
  * À chaque livraison : ./tools/bump-version.sh vX.Y.Z, puis ajouter ici tout nouveau fichier servi.
  */
 self.APP_SLUG = 'minelings';
-self.APP_VERSION = 'v1.4.0';
+self.APP_VERSION = 'v1.5.0';
 
+self.APP_SHELL_SKIP = ['./tests/']; // jamais chargé par le jeu
 self.APP_SHELL = [
   './',
-  './app.js',
+  './app.js', './grottes.js',
   './diag.html',
   './engine/diag.js',
   './engine/engine.css',
