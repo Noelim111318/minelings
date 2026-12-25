@@ -1,7 +1,7 @@
 /* Minelings — tout le jeu. La coque PWA vient de engine/ (ne pas modifier ici). */
 {
 'use strict';
-const APP_VERSION='v1.2.0';
+const APP_VERSION='v1.2.1';
 const $=i=>document.getElementById(i),E=window.AppEngine;
 let mode='start';
 /* ---------- Coque PWA : pwa-engine (stockage, mises à jour, installation, journal) ---------- */
@@ -642,13 +642,18 @@ $('bLang').onclick=()=>{lang=lang==='fr'?'en':'fr';store.save('lang',lang);iosTe
 $('bSnd').onclick=()=>{snd=!snd;store.save('son',snd);wake();ui()};
 addEventListener('keydown',e=>{const i='123456'.indexOf(e.key);if(e.key&&i>=0)setJob(JOBS[i]);if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePause()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'){paused=true;ui()}});
+// coffre du menu : [en ombre (à trouver), ouvert (trouvé)], une lettre par pixel
+const COFFRE=['..............|..kkkkkkkkkk..|.kBBBBBBBBBBk.|kBBBBBBBBBBBBk|kbbbbbbbbbbbbk|kyyyyyyyyyyyyk|kbbbbykkybbbbk|kbbbbyyyybbbbk|kbbbbbbbbbbbbk|kbbbbbbbbbbbbk|kbbbbbbbbbbbbk|.kkkkkkkkkkkk.','..kkkkkkkkkk..|.kBBBBBBBBBBk.|.kbyyyyyyyybk.|.kbbbbbbbbbbk.|.kkgWggcggpkk.|kgggWggggggggk|kBBBBBBBBBBBBk|kbbbbyyyybbbbk|kyyyyykkyyyyyk|kbbbbyyyybbbbk|kbbbbbbbbbbbbk|.kkkkkkkkkkkk.'].map((m,ok)=>{
+ const C={k:'#1b1a35',B:'#b9713f',b:'#8a4b2a',y:'#ffd166',g:'#ffc93c',W:'#fffbe0',c:'#6be0ff',p:'#ff6b9d'};let s='';
+ m.split('|').forEach((l,y)=>l.replace(/([^.])\1*/g,(t,c,x)=>{if(ok||c!=='y')s+=`<path fill="${ok?C[c]:C.k}" d="M${x} ${y}h${t.length}v1h-${t.length}z"/>`}));
+ return`<svg class="${ok?'':'non'}" viewBox="0 0 14 12" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`});
 function ui(){
  const t=TXT[lang];document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=e===sureB?t.sure:t[e.dataset.t]);
  $('bLang').textContent=t.lang;$('bSnd').textContent=snd?t.son:t.soff;$('nSaved').textContent=saved;$('nNeed').textContent=NEED;$('nLost').textContent=lost;$('hud').hidden=mode==='start';
  for(const j of JOBS){const b=$('j-'+j);b.children[1].textContent=t[j];b.children[2].textContent=stock[j];b.className=(job===j?'on ':'')+(hint?.job===j&&job!==j?'want':'');b.disabled=mode!=='play'||!stock[j];b.setAttribute('aria-pressed',job===j)}
  const p=$('j-pause'),st=paused||hint;icon(p.firstChild,st?'go':'pause');p.children[1].textContent=st?t.go:t.pause;p.disabled=mode!=='play';
  const f=$('j-fast');f.children[1].textContent=t.fast;f.className='ctl'+(fast?' on':'');f.disabled=mode!=='play';f.setAttribute('aria-pressed',fast);
- zoomUi();$('lvls').innerHTML=t.diff.map((n,d)=>`<div class="grp" style="--d:${DCOL[d]}"><span class="gl"><i>${'<b></b>'.repeat(d+1)}</i>${n}</span>${LEVELS.map((l,i)=>l.d!==d?'':`<button class="go" id="lv${i+1}" aria-label="${t.level} ${i+1}, ${n}" data-n="${i}">${i+1}${store.load('coffre-'+(i+1),false)?'<em></em>':''}<span class="st">${[1,2,3].map(k=>`<i class="${starsFor(best(i))>=k?'on':''}"></i>`).join('')}</span></button>`).join('')}</div>`).join('');$('hud').className=mode==='play'&&saved>=NEED?'fin':'';
+ zoomUi();$('lvls').innerHTML=t.diff.map((n,d)=>`<div class="grp" style="--d:${DCOL[d]}"><span class="gl"><i>${'<b></b>'.repeat(d+1)}</i>${n}</span>${LEVELS.map((l,i)=>{if(l.d!==d)return'';const c=store.load('coffre-'+(i+1),false);return`<button class="go" id="lv${i+1}" aria-label="${t.level} ${i+1}, ${n}${c?'. '+t.gemY:''}" data-n="${i}"><span class="hd"><b>${i+1}</b><b></b><b>${COFFRE[c?1:0]}</b></span><span class="st">${[1,2,3].map(k=>`<i class="${starsFor(best(i))>=k?'on':''}"></i>`).join('')}</span></button>`}).join('')}</div>`).join('');$('hud').className=mode==='play'&&saved>=NEED?'fin':'';
  $('hintX').textContent=hint?.i===-2?t.ok:t.skip;$('hint').hidden=!hint;if(hint)$('hintT').textContent=hint.i===-2?t.intro[lv]:hint.i<0?t.stuck:t.h[lv][hint.i];$('bEnd').hidden=!(mode==='play'&&saved>=NEED);
 }
 /* ---------- Boucle ---------- */
