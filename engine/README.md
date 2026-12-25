@@ -29,6 +29,7 @@ AppEngine.boot({
   versionGuard: true,                   // HTML et JS de meme version, sinon 1 rechargement ; false pour l'eviter
   install: {                            // false pour pas de bandeau
     showOn: () => AppEngine.screens.current() === 'screen-home',
+    snoozeDays: 7,                      // « Plus tard » : revient dans 7 jours (sans lui : masque pour de bon)
     iosHint: 'Sur iPhone : Partager -> Sur l\'ecran d\'accueil.',
   },
   serviceWorker: true,                  // false en dev si tu preferes
@@ -279,5 +280,6 @@ Les valeurs du moteur ont une specificite nulle (`:where`) : un simple `:root { 
 
 `boot()` avec les valeurs par defaut cherche : `#stars`, `#app-version`,
 `#streak-badge`, `#install-row` + `#install-btn` + `#install-dismiss` +
-`#install-hint`, et des `.screen` avec `id="screen-*"`. Tout est optionnel /
+`#install-hint` (et `#install-link`, petit lien affiche tant que le bandeau est
+repousse), et des `.screen` avec `id="screen-*"`. Tout est optionnel /
 reconfigurable ; voir `template/index.html`.

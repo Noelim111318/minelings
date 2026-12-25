@@ -22,7 +22,7 @@
 (function (global) {
   'use strict';
 
-  var ENGINE_VERSION = '2.0.0';
+  var ENGINE_VERSION = '2.1.0';
 
   /* ------------------------------------------------------------ Selecteurs */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -576,6 +576,8 @@
     var btn = typeof cfg.btn === 'string' ? $(cfg.btn) : (cfg.btn || $('#install-btn'));
     var dismiss = typeof cfg.dismiss === 'string' ? $(cfg.dismiss) : (cfg.dismiss || $('#install-dismiss'));
     var hint = typeof cfg.hint === 'string' ? $(cfg.hint) : (cfg.hint || $('#install-hint'));
+    // petit lien qui reste quand le bandeau est repousse (facultatif)
+    var link = typeof cfg.link === 'string' ? $(cfg.link) : (cfg.link || $('#install-link'));
     var api = { refresh: function () {} };
     if (!row || !btn) return api;
 
@@ -586,7 +588,18 @@
 
     var deferred = null;
     var mode = null;               // null | 'prompt' | 'ios'
-    var hiddenByUser = store.load(hideKey, false) === true || store.load(hideKey, false) === '1';
+    // Masque : `true` = pour de bon ; un nombre = date du « plus tard », valable
+    // snoozeDays jours. Sans snoozeDays, masquer vaut pour de bon (comme avant).
+    var snooze = (cfg.snoozeDays || 0) * 864e5;
+    function isHidden() {
+      var v = store.load(hideKey, false);
+      if (v === true || v === '1') {
+        if (!snooze) return true;
+        v = Date.now();                    // masque avant l'arrivee de snoozeDays
+        store.save(hideKey, v);
+      }
+      return typeof v === 'number' && snooze > 0 && Date.now() - v < snooze;
+    }
 
     function isStandalone() { return standaloneMode(); }
     var iOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
@@ -595,15 +608,17 @@
       && !/crios|fxios|edgios|opios|android/i.test(navigator.userAgent);
 
     function refresh() {
-      var show = !!mode && !hiddenByUser && !isStandalone() && !!showOn();
+      var can = !!mode && !isStandalone() && !!showOn();
+      var hidden = isHidden();
+      var show = can && !hidden;
       row.hidden = !show;
+      if (link) link.hidden = !(can && hidden);
       if (!show && hint) hint.hidden = true;
       if (hint && !hint.hidden && mode === 'ios') hint.textContent = iosHint();
       if (show) row.dataset.mode = mode;
     }
     function forget() {
-      hiddenByUser = true;
-      store.save(hideKey, true);
+      store.save(hideKey, snooze ? Date.now() : true);
       refresh();
     }
 
@@ -644,6 +659,11 @@
       });
     });
     if (dismiss) dismiss.addEventListener('click', forget);
+    if (link) link.addEventListener('click', function () {      // changement d'avis
+      store.remove(hideKey);
+      refresh();
+      btn.click();
+    });
 
     if (iOSSafari) {
       mode = 'ios';

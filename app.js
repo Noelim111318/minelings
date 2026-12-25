@@ -1,13 +1,13 @@
 /* Minelings — tout le jeu. La coque PWA vient de engine/ (ne pas modifier ici). */
 {
 'use strict';
-const APP_VERSION='v1.1.1';
+const APP_VERSION='v1.1.2';
 const $=i=>document.getElementById(i),E=window.AppEngine;
 let mode='start';
 /* ---------- Coque PWA : pwa-engine (stockage, mises à jour, installation, journal) ---------- */
 const shell=E.boot({id:'minelings',version:APP_VERSION,stars:false,streakBadgeSel:false,backButton:true,
  updateWhen:()=>mode==='start', // jamais de rechargement en pleine partie
- install:{showOn:()=>mode==='start'},
+ install:{showOn:()=>mode==='start',snoozeDays:7},
  legacyKeys:{'ml-lang':'lang','ml-snd':{to:'son',map:v=>v!==0},'ml-best':'best-1',...Object.fromEntries([2,3,4,5,6].map(n=>['ml-best'+n,'best-'+n]))}});
 // cache de la toute première version, inconnu du moteur
 E.on('sw:registered',()=>{if(navigator.serviceWorker.controller?.scriptURL.includes('service-worker.js'))caches.delete('minelings-1')});
@@ -143,7 +143,16 @@ function lose(m){drop(m);m.s='gone';lost++;puff(m.x,m.y-6,18,'#fff6e0');beep(300
 // en attente : le mineur marche jusqu'au ravin (arm) ou jusqu'au mur (armT)
 const armed=m=>m.s==='arm'||m.s==='armT'||m.s==='armL';
 // demi-tour contre une paroi ; plusieurs de suite au même endroit = coincé
-function turn(m){const d=Math.abs(m.x-(m.tx??-99));m.dir*=-1;m.nt=d>2&&d<22?(m.nt||0)+1:0;m.tx=m.x}
+function turn(m){const d=Math.abs(m.x-(m.tx??-99));m.dir*=-1;m.nt=d>2&&d<22?(m.nt||0)+1:0;m.tx=m.x;
+ m.pin=(d<2.5||buried(m))&&!guarded(m)?(m.pin||0)+1:0;if(m.pin>5){m.pin=0;free1(m)}}
+// un bloqueur juste à côté : le mineur n'est pas coincé, il attend
+const buried=m=>{for(let h=1;h<12;h++)if(solid(m.x,m.y-h))return true;return false};
+const guarded=m=>M.some(b=>b!==m&&b.s==='block'&&Math.abs(b.x-m.x)<12&&Math.abs(b.y-m.y)<14);
+// pris dans le décor (planches posées sur lui, rebord étroit...) : remonte sur la surface la plus proche
+function free1(m){
+ const ok=(x,y)=>{if(!solid(x,y))return false;for(let h=1;h<13;h++)if(solid(x,y-h)||h>5&&(solid(x-2,y-h)||solid(x+2,y-h)))return false;return true};
+ for(let dy=0;dy<22;dy++)for(const dx of[0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8]){const x=m.x+dx,y=m.y-dy;if((dy||Math.abs(dx)>2)&&ok(x,y)){m.x=x;m.y=y;m.nt=0;m.tx=null;puff(x,y-2,5,'#d6a684',.7);beep(420,.12,'triangle',620);return}}
+}
 // échelle : cherche le haut de la paroi devant le mineur, s'il y a la place de passer
 function climbTop(m,d){
  const wx=Math.round(m.x+m.dir*d);
@@ -435,6 +444,7 @@ function draw(now){
  for(const t of torches)if(!t.out)glow(t.x,t.y-5,24+Math.sin(now/120)*2,.5);
  glow(EXIT.x,EXIT.y-10,30,.35);
  g.globalCompositeOperation='source-over';
+ g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(0,0,W,H); // sinon un liseré au bord du monde
  for(const m of M)if(m.q&&m.s!=='gone'){const x=m.x-6,y=m.y-35;g.fillStyle='#fff6e0';g.fillRect(x-1,y-1,14,14);g.fillRect(m.x-1,y+13,2,2);g.fillStyle='#2b2a4c';g.fillRect(x,y,12,12);g.imageSmoothingEnabled=false;g.drawImage($('j-'+m.q).firstChild,x+1,y+1,10,10)}
  for(const m of M)if(m.no&&m.s!=='gone'){const x=m.x-6,y=m.y-35;g.fillStyle='#ff6b57';g.fillRect(x-1,y-1,14,14);g.fillRect(m.x-1,y+13,2,2);g.fillStyle='#2b2a4c';g.fillRect(x,y,12,12);for(const[c,q]of[['#dfe8ff',[6,1,3,5,3,11,6,11]],['#8d99dc',[6,1,9,5,9,11,6,11]]]){g.fillStyle=c;g.beginPath();for(let k=0;k<8;k+=2)g.lineTo(x+q[k],y+q[k+1]);g.fill()}g.strokeStyle='#ff3b2f';g.lineWidth=2;g.beginPath();g.moveTo(x+2,y+2);g.lineTo(x+10,y+10);g.moveTo(x+10,y+2);g.lineTo(x+2,y+10);g.stroke()}
  const arrow=(m,c)=>{const y=m.y-22-Math.abs(Math.sin(now/220))*4;g.fillStyle=c;g.beginPath();g.moveTo(m.x-5,y-7);g.lineTo(m.x+5,y-7);g.lineTo(m.x,y);g.fill()};
@@ -515,6 +525,14 @@ function loop(now){
 // vitrine : quelques mineurs éclairent l'écran titre
 const showcase=()=>[[78,1,0],[104,1,1],[128,1,2]].forEach(([x,d,c])=>M.push({x,y:ground(x,55),dir:d,s:c===1?'block':'walk',t:c*9,c}));
 reset();showcase();
+// la barre des métiers doit toujours être visible : on garde la plus petite des hauteurs annoncées
+function fit(){
+ const v=window.visualViewport,h=Math.min(innerHeight,document.documentElement.clientHeight||1e9,v&&v.scale<1.01?v.height:1e9);
+ $('app').style.bottom=innerHeight?'auto':'';$('app').style.height=h>200?h+'px':'100%';
+}
+fit();for(const t of[window,window.visualViewport])t?.addEventListener('resize',fit);
+for(const e of['orientationchange','pageshow','focus'])addEventListener(e,()=>{fit();setTimeout(fit,300)});
+document.addEventListener('visibilitychange',fit);
 new ResizeObserver(size).observe($('stage'));size();requestAnimationFrame(loop);
-window.minelings={get s(){return{lv,bridges,EXIT,M,saved,lost,spawned,hint,mode,stock,tick,torches,cam,paused,ladders}},set job(j){job=j},tapFor,setJob,sim,assign,front};
+window.minelings={get s(){return{lv,bridges,EXIT,M,saved,lost,spawned,hint,mode,stock,tick,torches,cam,paused,ladders}},set job(j){job=j},tapFor,at,climbTop,setJob,sim,assign,front};
 }

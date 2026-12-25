@@ -218,6 +218,21 @@
     try { var v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
 
+  // Hauteurs annoncees par le navigateur : elles divergent parfois dans une app
+  // installee (barre du navigateur comptee a tort), et le bas de page est alors coupe.
+  function heights() {
+    try {
+      var p = document.createElement('div');
+      p.style.cssText = 'position:fixed;visibility:hidden;top:0;width:1px;height:100dvh;padding-bottom:env(safe-area-inset-bottom);box-sizing:content-box';
+      document.body.appendChild(p);
+      var cs = global.getComputedStyle(p), dvh = parseFloat(cs.height), safe = parseFloat(cs.paddingBottom);
+      document.body.removeChild(p);
+      var vv = global.visualViewport;
+      return 'inner ' + global.innerHeight + ', visible ' + (vv ? Math.round(vv.height) : '?') + ', racine ' + document.documentElement.clientHeight
+        + ', 100dvh ' + Math.round(dvh) + ', marge basse ' + safe + ', ecran dispo ' + (global.screen ? global.screen.availHeight : '?');
+    } catch (e) { return '?'; }
+  }
+
   async function collectEnv() {
     var nav = global.navigator;
     var mq = function (q) { try { return global.matchMedia(q).matches; } catch (e) { return false; } };
@@ -230,7 +245,7 @@
       time: new Date().toString(), tz: tz, ua: nav.userAgent, lang: nav.language, platform: nav.platform,
       display: display, online: nav.onLine !== false,
       screen: (global.screen ? global.screen.width + '×' + global.screen.height : '?') + ' @' + (global.devicePixelRatio || 1) + 'x',
-      viewport: global.innerWidth + '×' + global.innerHeight,
+      viewport: global.innerWidth + '×' + global.innerHeight, heights: heights(),
       connection: c.effectiveType ? c.effectiveType + (c.saveData ? ' (économie de données)' : '') : 'inconnue',
       memory: nav.deviceMemory ? nav.deviceMemory + ' Go' : 'inconnue', cores: nav.hardwareConcurrency || '?',
       cookies: nav.cookieEnabled, visibility: document.visibilityState, referrer: document.referrer || '(aucun)',
@@ -466,7 +481,7 @@
       L.push(kv('heure', e.time)); L.push(kv('fuseau', e.tz)); L.push(kv('adresse', e.url));
       L.push(kv('mode', e.display)); L.push(kv('en ligne', String(e.online))); L.push(kv('connexion', e.connection));
       L.push(kv('navigateur', e.ua)); L.push(kv('plateforme / langue', e.platform + ' / ' + e.lang));
-      L.push(kv('écran / fenêtre', e.screen + ' / ' + e.viewport)); L.push(kv('mémoire / cœurs', e.memory + ' / ' + e.cores));
+      L.push(kv('écran / fenêtre', e.screen + ' / ' + e.viewport)); if (e.heights) L.push(kv('hauteurs', e.heights)); L.push(kv('mémoire / cœurs', e.memory + ' / ' + e.cores));
       L.push(kv('cookies', String(e.cookies))); L.push(kv('visibilité', e.visibility)); L.push(kv('origine du lancement', e.referrer));
     }
     if (d.errors_collect && d.errors_collect.length) {
