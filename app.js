@@ -1,14 +1,11 @@
 /* Minelings — tout le jeu. La coque PWA vient de engine/ (ne pas modifier ici). */
 {
 'use strict';
-const APP_VERSION='v1.1.0';
+const APP_VERSION='v1.1.1';
 const $=i=>document.getElementById(i),E=window.AppEngine;
 let mode='start';
 /* ---------- Coque PWA : pwa-engine (stockage, mises à jour, installation, journal) ---------- */
-// l'ancienne langue était enregistrée hors JSON : la rendre lisible avant la reprise
-try{const v=localStorage.getItem('ml-lang');if(v==='fr'||v==='en')localStorage.setItem('ml-lang',JSON.stringify(v))}catch{}
-const swOk=(()=>{try{return!!navigator.serviceWorker&&location.protocol.startsWith('http')}catch{return false}})();
-E.boot({id:'minelings',version:APP_VERSION,stars:false,streakBadgeSel:false,backButton:true,serviceWorker:swOk,
+const shell=E.boot({id:'minelings',version:APP_VERSION,stars:false,streakBadgeSel:false,backButton:true,
  updateWhen:()=>mode==='start', // jamais de rechargement en pleine partie
  install:{showOn:()=>mode==='start'},
  legacyKeys:{'ml-lang':'lang','ml-snd':{to:'son',map:v=>v!==0},'ml-best':'best-1',...Object.fromEntries([2,3,4,5,6].map(n=>['ml-best'+n,'best-'+n]))}});
@@ -491,9 +488,11 @@ const menu=()=>{lv=0;mode='start';$('end').hidden=true;$('start').hidden=false;r
 const leave=()=>{if(inGame())history.back();else menu()};
 $('bMenu').onclick=()=>sure($('bMenu'),leave);$('bMenu2').onclick=leave;
 E.on('screen:back',()=>{if(mode==='start'||inGame())return;if(sureB!==$('bMenu')&&begun()){mark();sure($('bMenu'),leave)}else{calm();menu()}});
-$('install-btn').addEventListener('click',()=>{if(!$('install-hint').hidden)$('install-hint').textContent=TXT[lang].ios});
+// l'aide d'installation suit la langue du jeu
+const iosText=()=>{E.setStrings({installIosHint:TXT[lang].ios});shell.install.refresh()};
+iosText();
 $('bAgain').onclick=()=>{$('end').hidden=true;mode='play';reset()};
-$('bLang').onclick=()=>{lang=lang==='fr'?'en':'fr';store.save('lang',lang);ui()};
+$('bLang').onclick=()=>{lang=lang==='fr'?'en':'fr';store.save('lang',lang);iosText();ui()};
 $('bSnd').onclick=()=>{snd=!snd;store.save('son',snd);wake();ui()};
 addEventListener('keydown',e=>{const i='123456'.indexOf(e.key);if(e.key&&i>=0)setJob(JOBS[i]);if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePause()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'){paused=true;ui()}});

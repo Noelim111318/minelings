@@ -22,7 +22,7 @@
 (function (global) {
   'use strict';
 
-  var ENGINE_VERSION = '1.2.2';
+  var ENGINE_VERSION = '2.0.0';
 
   /* ------------------------------------------------------------ Selecteurs */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -58,9 +58,11 @@
     weekNotPlayed: 'pas joué',
     weekCell: function (correct, seen, pct) { return correct + '/' + seen + ' — ' + pct + '%'; },
     weekSummary: function (seen, days, rate) {
-      return seen + ' sur ' + days + ' jour' + (days > 1 ? 's' : '') + ' — ' + rate + '% de réussite';
+      return seen + ' réponse' + (seen > 1 ? 's' : '') + ' en ' + days + ' jour' + (days > 1 ? 's' : '') + ' — ' + rate + '% de réussite';
     },
     // installBanner
+    // confirmTap / leaveGuard
+    confirm: 'Sûr ?',
     installIosHint: "Sur iPhone/iPad : touche « Partager » (le carré avec une flèche vers le haut), puis « Sur l'écran d'accueil ».",
   };
   function setStrings(obj) {
@@ -147,8 +149,10 @@
     // Reprise d'anciennes cles (sans prefixe) vers le stockage prefixe de l'app.
     // map = { ancienneCle: 'nouvelle' } ou { ancienneCle: { to: 'nouvelle', map: fn(valeurLue, brut) } }.
     // Une ancienne cle n'est supprimee que si la nouvelle est bien ecrite (save()
-    // avale les erreurs de quota) ou si elle est illisible ; une nouvelle cle deja
-    // presente n'est jamais ecrasee. Renvoie le nombre de cles reprises.
+    // avale les erreurs de quota) ; une nouvelle cle deja presente n'est jamais
+    // ecrasee. Un texte simple (« fr ») est repris tel quel ; un JSON abime est
+    // LAISSE en place (map recoit alors (undefined, brut) et peut le reparer).
+    // Renvoie le nombre de cles reprises.
     importLegacy: function (map) {
       var n = 0;
       Object.keys(map || {}).forEach(function (oldKey) {
@@ -158,16 +162,19 @@
         var raw = null;
         try { raw = localStorage.getItem(oldKey); } catch (e) { return; }
         if (raw === null) return;
-        var done;
+        var done = false;
         try {
           if (store.keys().indexOf(to) < 0) {
-            var val = JSON.parse(raw);
+            var val;
+            try { val = JSON.parse(raw); } catch (e) { if (!/^\s*[{["]/.test(raw)) val = raw; }
             if (spec && typeof spec.map === 'function') val = spec.map(val, raw);
-            store.save(to, val);
-            n += 1;
+            if (val !== undefined) {
+              store.save(to, val);
+              n += 1;
+            }
           }
           done = store.keys().indexOf(to) >= 0;
-        } catch (e) { done = true; }
+        } catch (e) { /* map a jete : on garde l'ancienne cle */ }
         if (done) { try { localStorage.removeItem(oldKey); } catch (e2) { /* ignore */ } }
       });
       return n;
@@ -203,12 +210,12 @@
     try {
       if (!liveEl) {
         liveEl = document.createElement('div');
-        liveEl.setAttribute('aria-live', assertive ? 'assertive' : 'polite');
         liveEl.setAttribute('aria-atomic', 'true');
         liveEl.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;'
           + 'padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0';
         document.body.appendChild(liveEl);
       }
+      liveEl.setAttribute('aria-live', assertive ? 'assertive' : 'polite');
       liveEl.textContent = '';
       var el = liveEl;
       setTimeout(function () { el.textContent = String(msg); }, 30);
@@ -235,13 +242,13 @@
   var screens = {
     show: function (id, opts) {
       opts = opts || {};
-      var target = null;
-      $$('.screen').forEach(function (s) {
-        var isOn = s.id === id;
-        s.classList.toggle('active', isOn);
-        if (isOn) target = s;
-      });
-      if (!target) console.warn('AppEngine.screens.show: ecran inconnu "' + id + '"');
+      var initial = firstShow;
+      var target = $$('.screen').filter(function (s) { return s.id === id; })[0];
+      if (!target) {                       // on reste ou on est, plutot qu'une page vide
+        console.warn('AppEngine.screens.show: ecran inconnu "' + id + '"');
+        return;
+      }
+      $$('.screen').forEach(function (s) { s.classList.toggle('active', s === target); });
 
       var bare = bareId(id);
       document.body.classList.add('screen-active');
@@ -272,7 +279,9 @@
       }
       firstShow = false;
 
-      if (target && opts.focus !== false) {
+      // Pas au tout premier affichage : la page vient de s'ouvrir, le lecteur d'ecran la
+      // lit deja depuis le debut (et le lien d'evitement doit rester le premier arret).
+      if (opts.focus !== false && !initial) {
         var f = target.querySelector('[autofocus], h1, h2, h3') || target;
         if (!f.hasAttribute('tabindex')) f.setAttribute('tabindex', '-1');
         try { f.focus({ preventScroll: true }); } catch (e) { try { f.focus(); } catch (e2) { /* ignore */ } }
@@ -435,8 +444,8 @@
       if (wrap._burstTimer) { clearTimeout(wrap._burstTimer); wrap._burstTimer = null; }
       wrap.innerHTML = '';
       var colors = opts.colors || (positive
-        ? ['#FFD60A', '#4ADE80', '#60A5FA', '#F472B6', '#FBBF24']
-        : ['#FF6B6B', '#F87171', '#FCA5A5']);
+        ? ['var(--burst-1)', 'var(--burst-2)', 'var(--burst-3)', 'var(--burst-4)', 'var(--burst-5)']
+        : ['var(--burst-no-1)', 'var(--burst-no-2)', 'var(--burst-no-3)']);
       var cx = global.innerWidth / 2, cy = global.innerHeight / 2;
       var n = positive ? 28 : 12;
       for (var i = 0; i < n; i++) {
@@ -463,7 +472,9 @@
   };
 
   /* ------------------------------------------- Serie de jours + historique */
-  var DAY = 864e5;
+  // n jours avant aujourd'hui, en jours de CALENDRIER : retrancher n x 24 h saute ou
+  // repete un jour pres de minuit, aux changements d'heure (jours de 23 ou 25 h).
+  function daysAgo(n) { var d = new Date(Date.now()); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getTime(); }
   function dayStr(ms) {
     var d = new Date(ms);
     return d.getFullYear() + '-'
@@ -477,7 +488,7 @@
     // la remet a 1 sinon, ne fait rien si on a deja joue aujourd'hui.
     bumpStreak: function () {
       var today = dayStr(Date.now());
-      var yest = dayStr(Date.now() - DAY);
+      var yest = dayStr(daysAgo(1));
       var s = store.load('streak', { count: 0, lastDay: '' });
       if (s.lastDay === today) return;
       s.count = (s.lastDay === yest) ? (s.count + 1) : 1;
@@ -489,7 +500,7 @@
     streak: function () {
       var s = store.load('streak', { count: 0, lastDay: '' });
       var today = dayStr(Date.now());
-      var yest = dayStr(Date.now() - DAY);
+      var yest = dayStr(daysAgo(1));
       return { count: s.count, alive: s.count > 0 && (s.lastDay === today || s.lastDay === yest) };
     },
     renderStreak: function (el) {
@@ -512,7 +523,7 @@
       e.seen += seen;
       e.correct += correct;
       log[k] = e;
-      var cutoff = dayStr(Date.now() - 60 * DAY);
+      var cutoff = dayStr(daysAgo(60));
       Object.keys(log).forEach(function (d) { if (d < cutoff) delete log[d]; });
       store.save('daily', log);
     },
@@ -529,7 +540,7 @@
       wrap.innerHTML = '';
       var tSeen = 0, tCorrect = 0, days = 0;
       for (var i = 6; i >= 0; i--) {
-        var ms = Date.now() - i * DAY;
+        var ms = daysAgo(i);
         var e = log[dayStr(ms)];
         var has = !!(e && e.seen);
         var pct = has ? Math.round((e.correct / e.seen) * 100) : 0;
@@ -539,7 +550,7 @@
         var bar = document.createElement('div');
         bar.className = 'week-bar';
         bar.style.height = has ? Math.max(8, pct) + '%' : '3px';
-        if (has) bar.style.background = pct >= 80 ? 'var(--green)' : pct >= 50 ? 'var(--yellow)' : 'var(--red)';
+        if (has) bar.style.background = pct >= 80 ? 'var(--ok)' : pct >= 50 ? 'var(--warn)' : 'var(--danger)';
         bar.title = has ? STRINGS.weekCell(e.correct, e.seen, pct) : STRINGS.weekNotPlayed;
         var lab = document.createElement('span');
         lab.className = 'week-lab';
@@ -570,7 +581,8 @@
 
     var hideKey = cfg.hideKey || 'install-hidden';
     var showOn = typeof cfg.showOn === 'function' ? cfg.showOn : function () { return true; };
-    var iosHint = cfg.iosHint || STRINGS.installIosHint;
+    // relu a chaque affichage : la langue peut changer apres le demarrage
+    function iosHint() { return cfg.iosHint || STRINGS.installIosHint; }
 
     var deferred = null;
     var mode = null;               // null | 'prompt' | 'ios'
@@ -586,6 +598,7 @@
       var show = !!mode && !hiddenByUser && !isStandalone() && !!showOn();
       row.hidden = !show;
       if (!show && hint) hint.hidden = true;
+      if (hint && !hint.hidden && mode === 'ios') hint.textContent = iosHint();
       if (show) row.dataset.mode = mode;
     }
     function forget() {
@@ -615,7 +628,7 @@
       if (mode === 'ios') {
         if (hint) {
           hint.hidden = !hint.hidden;
-          hint.textContent = iosHint;
+          hint.textContent = iosHint();
           btn.setAttribute('aria-expanded', String(!hint.hidden));
         }
         return;
@@ -644,15 +657,83 @@
     return api;
   }
 
+  /* ------------------------------------------------- Quitter sans se tromper */
+  // Bouton qui fait perdre quelque chose : le 1er appui demande confirmation
+  // (texte STRINGS.confirm, classe .is-confirming), le 2e dans les 3 s execute.
+  //   confirmTap('#rejouer', recommencer, { when: partieEntamee })
+  // Sans enjeu (when() faux), un seul appui suffit. Renvoie { ask, reset }.
+  function confirmTap(btn, go, opts) {
+    if (typeof btn === 'string') btn = $(btn);
+    opts = opts || {};
+    var timer = null, label = null, kids = [];
+    function reset() {
+      clearTimeout(timer);
+      if (label == null) return;
+      btn.textContent = kids.length ? '' : label;
+      kids.forEach(function (n) { btn.appendChild(n); });    // icone comprise
+      btn.classList.remove('is-confirming');
+      label = null;
+    }
+    // true = c'est execute ; false = on attend le 2e appui
+    function ask() {
+      var stake = true;
+      try { stake = !opts.when || !!opts.when(); } catch (e) { /* dans le doute, on demande */ }
+      if (label != null || !stake || !btn) { reset(); go(); return true; }
+      label = btn.textContent;
+      kids = Array.prototype.slice.call(btn.childNodes || []);
+      btn.textContent = opts.label || STRINGS.confirm;
+      btn.classList.add('is-confirming');
+      announce(btn.textContent);
+      timer = setTimeout(reset, opts.delay || 3000);
+      return false;
+    }
+    if (btn) btn.addEventListener('click', ask);
+    return { ask: ask, reset: reset };
+  }
+
+  // Retour arriere (Android, navigateur) pendant une partie : ramene au menu au
+  // lieu de fermer l'app, avec la meme confirmation que le bouton « quitter ».
+  //   var partie = leaveGuard({ button: '#quit-btn', when: partieEntamee, leave: versMenu });
+  //   partie.enter()  au debut d'une partie ;  partie.leave()  pour sortir sans question.
+  // Gere sa propre entree d'historique : ne pas combiner avec screenHash.
+  function leaveGuard(cfg) {
+    var tap = confirmTap(cfg.button, leave, { when: cfg.when, label: cfg.label });
+    function inside() { try { return !!(global.history.state && global.history.state.engineGame); } catch (e) { return false; } }
+    function enter() {
+      try { if (!inside()) global.history.pushState({ engineGame: 1 }, ''); } catch (e) { /* page isolee */ }
+    }
+    var playing = false, leaving = false;
+    function out() { playing = false; tap.reset(); cfg.leave(); }
+    function leave() {
+      if (inside()) { leaving = true; global.history.back(); }   // popstate fera la sortie
+      else out();
+    }
+    global.addEventListener('popstate', function () {
+      if (!playing || inside()) return;
+      if (leaving) { leaving = false; out(); return; }
+      enter();                                  // on reste, le temps de demander
+      tap.ask();
+    });
+    return {
+      enter: function () { playing = true; leaving = false; tap.reset(); enter(); },
+      leave: leave,
+    };
+  }
+
   /* --------------------------------------------------------- Service worker */
   // Enregistre le SW avec un cache-buster ?v=<version>. Quand une nouvelle
   // version est prete, emet 'sw:updateready' { registration, apply }. Par
   // defaut (autoReload !== false) applique et recharge une seule fois ; passe
   // autoReload:false pour laisser l'app afficher un "nouvelle version, toucher
   // pour recharger" et appeler apply() elle-meme.
+  // Dans une page isolee (iframe sandbox), le simple ACCES a navigator.serviceWorker
+  // jette une erreur : l'app doit demarrer quand meme, sans mode hors-ligne.
+  function swContainer() {
+    try { return navigator.serviceWorker || null; } catch (e) { return null; }
+  }
   function registerServiceWorker(cfg) {
     cfg = cfg || {};
-    if (!('serviceWorker' in navigator)) return;
+    if (!swContainer()) return;
     var version = cfg.version || 'v1';
     var url = cfg.url || 'service-worker.js';
     var autoReload = cfg.autoReload !== false;
@@ -672,7 +753,22 @@
       });
     }
 
-    global.addEventListener('load', function () {
+    // boot() appele apres le chargement (script async, module) : 'load' est deja passe.
+    if (document.readyState === 'complete') register();
+    else global.addEventListener('load', register);
+
+    // App installee laissee ouverte des jours : sans navigation, le navigateur ne
+    // cherche pas de mise a jour. On le lui demande au retour au premier plan (1 x / h).
+    function watch(reg) {
+      var last = Date.now();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible' || Date.now() - last < 36e5) return;
+        last = Date.now();
+        try { Promise.resolve(reg.update()).catch(function () {}); } catch (e) { /* ignore */ }
+      });
+    }
+
+    function register() {
       navigator.serviceWorker.register(url + '?v=' + encodeURIComponent(version)).then(function (reg) {
         function updateReady(worker) {
           var apply = function () { try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { /* ignore */ } };
@@ -687,12 +783,13 @@
             if (nw.state === 'installed' && navigator.serviceWorker.controller) updateReady(nw);
           });
         });
+        watch(reg);
         emit('sw:registered', reg);
       }).catch(function (err) {
         console.warn('Service worker registration failed:', err);
         emit('sw:error', err);
       });
-    });
+    }
   }
 
   /* --------------------------------------------- Mise a jour au repos */
@@ -896,6 +993,8 @@
     screens: screens,
     sound: sound,
     haptic: haptic,
+    confirmTap: confirmTap,
+    leaveGuard: leaveGuard,
     fx: fx,
     history: history,
     installBanner: installBanner,

@@ -1,8 +1,8 @@
 # pwa-engine — API
 
 `engine/engine.js` expose un objet global **`AppEngine`**. Aucun build, aucune
-dependance. `engine/engine.css` fournit la coque visuelle. `engine/sw-core.js`
-est le corps du service worker (voir plus bas).
+dependance. `engine/engine.css` fournit la structure, sans look impose (voir plus
+bas). `engine/sw-core.js` est le corps du service worker (voir plus bas).
 
 Ne modifie pas ces fichiers dans une app : edite-les ici (dans
 `toolbox/pwa-engine/`), puis `tools/sync-engine.sh <chemin>/mon-app`.
@@ -15,7 +15,7 @@ AppEngine.boot({
   version: 'v1.0.0',       // badge d'entete + cache-buster du SW
   // --- tout le reste est optionnel ---
   swUrl: 'service-worker.js',
-  starsSel: '#stars', stars: 60,        // false ou 0 pour desactiver
+  starsSel: '#stars', stars: 60,        // seulement si l'element existe (theme nuit)
   versionBadgeSel: '#app-version',      // false pour ne pas ecrire le badge
   streakBadgeSel: '#streak-badge',      // false pour ne pas afficher la serie
   strings: { streak: (n) => n + ' d\'affilee' },  // surcharge des textes (i18n)
@@ -50,14 +50,14 @@ aussi un `console.info` avec la version du moteur et de l'app.
 | `keys()` | toutes les cles de cette app (sans le prefixe) |
 | `clear()` | efface tout ce qui appartient a cette app (bouton "reset") |
 | `persist()` | demande au navigateur de ne pas purger le stockage (une fois par page ; promesse `true/false`, jamais rejetee). Chrome l'accorde d'office aux applis installees, Firefox interroge l'utilisateur : c'est pourquoi `history.bumpStreak()` le declenche (apres une 1re partie), pas `boot()`. Evenement `store:persist` |
-| `importLegacy(map)` | recopie d'anciennes cles (sans prefixe) : `{ ancienne: 'nouvelle' }` ou `{ ancienne: { to: 'nouvelle', map: (valeur, brut) => valeur } }`. N'ecrase jamais une cle existante ; supprime l'ancienne **seulement** si la nouvelle est bien ecrite (ou si elle est illisible). Renvoie le nombre de cles reprises. Voir `boot({ legacyKeys })` |
+| `importLegacy(map)` | recopie d'anciennes cles (sans prefixe) : `{ ancienne: 'nouvelle' }` ou `{ ancienne: { to: 'nouvelle', map: (valeur, brut) => valeur } }`. Un texte simple est repris tel quel ; un JSON abime reste en place (`map` recoit `(undefined, brut)`). N'ecrase jamais une cle existante ; supprime l'ancienne **seulement** si la nouvelle est bien ecrite. Renvoie le nombre de cles reprises. Voir `boot({ legacyKeys })` |
 | `migrate({ 1: fn, 2: fn })` | joue une fois chaque `fn` dont le numero depasse le schema courant, dans l'ordre, et memorise le schema atteint. Si une etape jette : arret **sans** avancer le schema (elle sera rejouee) + `store:migrate-error` |
 | `ns(id)` | change le prefixe (fait par `boot`) |
 
 ### `AppEngine.screens` — un `.screen` visible a la fois
 | | |
 |---|---|
-| `show('screen-play', opts)` | montre cet ecran, pose `body.play-active`, remonte en haut, **deplace le focus** sur le 1er `h1/h2/h3` (ou `[autofocus]`), emet `screen:show`. `opts.focus:false` pour ne pas bouger le focus. `opts.push:true` pousse une entree d'historique. `opts.hash:false` n'ecrit pas le hash (mode `screenHash`). |
+| `show('screen-play', opts)` | montre cet ecran, pose `body.play-active`, remonte en haut, **deplace le focus** sur le 1er `h1/h2/h3` (ou `[autofocus]`) sauf au tout premier affichage, emet `screen:show`. Identifiant inconnu : on reste ou on est. `opts.focus:false` pour ne pas bouger le focus. `opts.push:true` pousse une entree d'historique. `opts.hash:false` n'ecrit pas le hash (mode `screenHash`). |
 | `current()` | id de l'ecran actif (`'screen-play'`) ou `null` |
 | `fromHash()` | id d'ecran nomme par `location.hash` (`#play`), ou `null`. Au boot : `screens.show(screens.fromHash() || 'screen-home')` |
 | `onShow(fn)` | alias de `on('screen:show', fn)` ; renvoie la fonction de retrait |
@@ -88,7 +88,7 @@ ajoutes au DOM apres coup fonctionnent.
 ### `AppEngine.strings` / `AppEngine.setStrings({...})` — textes (i18n)
 Defauts FR (accentues). Surcharge par `boot({ strings })` ou `setStrings()`. Cles :
 `streak(n)`, `weekDayLabels[]`, `weekNotPlayed`, `weekCell(correct, seen, pct)`,
-`weekSummary(seen, days, rate)`, `installIosHint`.
+`weekSummary(seen, days, rate)`, `installIosHint`, `confirm`.
 
 ### `AppEngine.announce(msg, assertive?)`
 Ecrit `msg` dans une region `aria-live` visually-hidden (creee au 1er appel).
@@ -108,11 +108,21 @@ fin de partie...). `assertive:true` interrompt l'annonce en cours.
 `'success'` | `'error'` | `'tap'` (defaut), ou passe directement un nombre / un
 tableau de durees (ms). No-op si `navigator.vibrate` absent.
 
+### `AppEngine.confirmTap(btn, go, { when, label, delay })`
+Deuxieme appui demande (dans les 3 s) avant une action qui fait perdre quelque chose.
+`when()` faux : un seul appui suffit. Pose `.is-confirming` sur le bouton pendant la
+demande. Renvoie `{ ask, reset }`.
+
+### `AppEngine.leaveGuard({ button, when, leave, label })`
+Quitter une partie, par le bouton **ou** par le retour arriere (Android), avec la meme
+confirmation. `enter()` au debut d'une partie, `leave()` pour sortir sans question. Gere
+sa propre entree d'historique : ne pas combiner avec `screenHash`.
+
 ### `AppEngine.fx`
 | | |
 |---|---|
 | `stars(el, count=60)` | remplit `el` de `.star` scintillantes |
-| `burst(positive, {container, colors})` | gerbe de particules depuis le centre — **no-op** si `prefers-reduced-motion: reduce` |
+| `burst(positive, {container, colors})` | gerbe de particules depuis le centre (couleurs : tokens `--burst-1..5`, `--burst-no-1..3`) — **no-op** si `prefers-reduced-motion: reduce` |
 
 ### `AppEngine.history` — serie de jours + suivi quotidien
 | | |
@@ -139,6 +149,7 @@ self.APP_SLUG = 'monapp';           // prefixe des caches de cette app
 self.APP_VERSION = 'v1.0.0';        // <slug>-<version> = nom du cache de coque
 self.APP_SHELL = ['./', './index.html', './app.css', './app.js', /* ... */];
 // self.APP_RUNTIME_MAX = 50;       // plafond du cache "runtime" (defaut 50)
+// self.APP_SHELL_SKIP = ['./gros/'];  // servis mais pas precaches, expres (lu par check-app.sh)
 importScripts('./engine/sw-core.js');
 ```
 
@@ -242,9 +253,27 @@ Enregistrer (.txt), Verifier les mises a jour, Relancer.
    le nouveau JS peut tourner un instant sur l'ancien HTML (`$('#x')` peut etre `null`).
 4. **Pas de rechargement en pleine partie** : `updateWhen: true`.
 5. **Un bouton qui quitte une partie ne se place pas contre la zone ou l'on tape**
-   (« question suivante » qui apparait et disparait) et demande confirmation.
+   (« question suivante » qui apparait et disparait) et demande confirmation :
+   `leaveGuard`.
 6. **Apres un deploiement, teste en rouvrant l'appli dans un NOUVEL onglet** (comme un
    utilisateur), pas en re-naviguant dans l'onglet deja ouvert.
+
+## CSS : tokens par role
+
+| token | role |
+|---|---|
+| `--accent`, `--on-accent` | action principale, et le texte pose dessus |
+| `--second` | elements secondaires : version, installation (teintes `--second-tint/-soft/-line/-edge`) |
+| `--ok`, `--warn`, `--danger` | reussite, moyen, erreur |
+| `--streak` | badge de serie |
+| `--bg`, `--card`, `--card-border`, `--track` | fond, surfaces, jauges vides |
+| `--ink`, `--ink-soft`, `--ink-dim` | texte, du plus fort au plus discret |
+| `--font`, `--radius`, `--maxw`, `--focus` | police, arrondi, largeur, cadre de focus |
+
+Les valeurs du moteur ont une specificite nulle (`:where`) : un simple `:root { ... }` dans
+`app.css` ou un theme gagne toujours, mode sombre compris. Mode force :
+`<html data-theme="light">` ou `"dark"`. Les noms d'avant la v2 (`--yellow`, `--blue`,
+`--green`, `--red`, `--bg-deep`...) restent lisibles.
 
 ## HTML attendu
 

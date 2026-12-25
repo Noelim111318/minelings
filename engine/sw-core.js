@@ -115,18 +115,21 @@
 
     // Navigations HTML : preload -> reseau -> cache -> index.html
     if (req.mode === 'navigate') {
+      // Sans ?parametres : sinon chaque variante (?utm=..., ?v=...) remplit le cache, et
+      // une page connue ouverte hors-ligne avec un parametre ne serait pas retrouvee.
+      var page = req.url.replace(/[?#].*$/, '');
       event.respondWith(
         Promise.resolve(event.preloadResponse).then(function (preloaded) {
           if (preloaded) {
-            if (preloaded.ok) cachePut(CACHE_NAME, req, preloaded.clone());
+            if (preloaded.ok) cachePut(CACHE_NAME, page, preloaded.clone());
             return preloaded;
           }
           return fetch(req).then(function (resp) {
-            if (resp && resp.ok) cachePut(CACHE_NAME, req, resp.clone());
+            if (resp && resp.ok) cachePut(CACHE_NAME, page, resp.clone());
             return resp;
           });
         }).catch(function () {
-          return caches.match(req).then(function (cached) { return cached || caches.match('./index.html'); });
+          return caches.match(page).then(function (cached) { return cached || caches.match('./index.html'); });
         })
       );
       return;

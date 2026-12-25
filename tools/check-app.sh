@@ -81,25 +81,35 @@ PY
   python3 - <<'PY' || fail=1
 import os, re, sys
 sw = open('service-worker.js', encoding='utf-8').read()
+# commentaires retires : une apostrophe (« l'app ») y passerait pour un guillemet
+sw = re.sub(r'(^|[\s,;\[])//[^\n]*', r'\1', re.sub(r'/\*.*?\*/', '', sw, flags=re.S))
 m = re.search(r'APP_SHELL\s*=\s*\[(.*?)\]', sw, re.S)
-shell = set(re.findall(r"'\./([^']*)'", m.group(1))) if m else set()
+if not m:
+    print("  KO  pas de liste APP_SHELL dans service-worker.js"); sys.exit(1)
+shell = set(re.findall(r"""["'](?:\./)?([^"']*)["']""", m.group(1)))
 shell.discard('')
-missing = sorted(p for p in shell if not os.path.exists(p))
+missing = sorted(p for p in shell if '://' not in p and not os.path.exists(p))      # adresse externe : permise
 SKIPDIR = {'tools', '.git', '.github', 'node_modules', '__pycache__'}
-SKIPFILE = {'README.md', '.gitignore', '.version', 'LICENSE', 'service-worker.js', '.editorconfig'}
+SKIPFILE = {'README.md', '.gitignore', '.version', '.name', 'LICENSE', 'service-worker.js', '.editorconfig',
+            'firebase.json', 'firestore.indexes.json', 'netlify.toml', 'vercel.json', '_headers', '_redirects',
+            'package.json', 'package-lock.json', 'eslint.config.js', 'CNAME', 'robots.txt', 'sitemap.xml'}
 present = set()
 for dp, dns, fns in os.walk('.'):
     dns[:] = [d for d in dns if d not in SKIPDIR]
     for fn in fns:
-        if fn in SKIPFILE or fn.endswith('.md') or fn.endswith('.tmp'):
+        # fichiers caches, configuration d'hebergeur ou d'outils : jamais demandes par l'app
+        if fn in SKIPFILE or fn.startswith('.') or fn.endswith(('.md', '.tmp', '.rules', '.toml', '.lock')):
             continue
         present.add(os.path.relpath(os.path.join(dp, fn), '.').replace(os.sep, '/'))
-absent = sorted(present - shell)
+k = re.search(r'APP_SHELL_SKIP\s*=\s*\[(.*?)\]', sw, re.S)      # laisses en ligne, expres
+skip = tuple(re.findall(r'''["'](?:\./)?([^"']+)["']''', k.group(1))) if k else ()
+absent = sorted(p for p in present - shell if not (skip and p.startswith(skip)))
 ok = True
 if missing:
     ok = False; print("  KO  APP_SHELL liste des fichiers absents : " + ", ".join(missing))
 if absent:
     ok = False; print("  KO  fichiers servis hors APP_SHELL : " + ", ".join(absent))
+    print("      -> ajoute-les, ou declare ceux qui restent en ligne : self.APP_SHELL_SKIP = ['./dossier/'];")
 if ok: print("  ok  %d entrees, tout concorde" % len(shell))
 sys.exit(0 if ok else 1)
 PY
@@ -109,20 +119,34 @@ PY
 import os, re, subprocess, sys
 js = open('app.js', encoding='utf-8').read()
 html = open('index.html', encoding='utf-8').read()
-in_html = set(re.findall(r'\bid="([^"]+)"', html))
+in_html = set(re.findall(r'\bid="([\w-]+)"', html))
 # identifiants crees par le JS lui-meme (element.id = 'x', setAttribute('id', 'x'))
 created = set(re.findall(r"\.id\s*=\s*['\"]([\w-]+)['\"]", js)) | set(re.findall(r"setAttribute\(\s*['\"]id['\"]\s*,\s*['\"]([\w-]+)['\"]", js))
-pat = re.compile(r"""getElementById\(\s*['"]([\w-]+)['"]|\$\(\s*['"]#([\w-]+)['"]|querySelector(?:All)?\(\s*['"]#([\w-]+)""")
+created |= set(re.findall(r'\bid=\\?"([\w-]+)\\?"', js))            # id="x" dans du HTML ecrit en JS
+prefixes = tuple(re.findall(r'\bid=\\?"([\w-]+)\$\{', js))         # id="ligne-${i}" : prefixe variable
+# raccourci maison : const $ = id => document.getElementById(id), function el(id) { return document.getElementById(id) }
+helpers = set(re.findall(r'([\w$]+)\s*=\s*(?:\(\s*\w+\s*\)|\w+)\s*=>\s*document\.getElementById\(', js))
+helpers |= set(re.findall(r'function\s+([\w$]+)\s*\(\s*\w+\s*\)\s*\{\s*return\s+document\.getElementById\(', js))
+helpers |= set(re.findall(r'([\w$]+)\s*=\s*function\s*\(\s*\w+\s*\)\s*\{\s*return\s+document\.getElementById\(', js))
+short = [re.compile(r'(?<![\w$.])' + re.escape(h) + r'''\(\s*['"]([\w-]+)['"]\s*\)''') for h in sorted(helpers)]
+# (?!\s*\+) : "ligne-" + i est un identifiant calcule, pas un nom complet
+pat = re.compile(r"""getElementById\(\s*['"]([\w-]+)['"](?!\s*\+)|\$\(\s*['"]#([\w-]+)['"](?!\s*\+)|querySelector(?:All)?\(\s*['"]#([\w-]+)(?![\w-]|['"]\s*\+)""")
 used = {}
 for i, line in enumerate(js.splitlines(), 1):
     for m in pat.finditer(line):
         used.setdefault(next(g for g in m.groups() if g), i)
-missing = sorted((n, l) for n, l in used.items() if n not in in_html and n not in created)
+    for sp in short:
+        for m in sp.finditer(line):
+            used.setdefault(m.group(1), i)
+missing = sorted((n, l) for n, l in used.items()
+                 if n not in in_html and n not in created and not (prefixes and n.startswith(prefixes)))
 ok = True
 if missing:
     ok = False
     print("  KO  identifiants utilises par app.js mais absents de index.html :")
     for n, l in missing: print("        #%s  (app.js ligne %d)" % (n, l))
+elif not used:
+    print("  --  aucun identifiant reconnu dans app.js : ce controle n'a rien verifie")
 else:
     print("  ok  %d identifiants utilises, tous presents dans index.html" % len(used))
 
@@ -135,7 +159,7 @@ if rev:
     except (OSError, subprocess.CalledProcessError):
         print("  (--compat %s : index.html introuvable a cette revision — saute)" % rev)
     else:
-        old_ids = set(re.findall(r'\bid="([^"]+)"', old))
+        old_ids = set(re.findall(r'\bid="([\w-]+)"', old))   # ignore les id calcules (${...})
         gone = sorted(old_ids - in_html)
         if gone:
             ok = False
@@ -148,9 +172,9 @@ PY
 fi
 
 echo "· Jetons de template egares"
-if grep -lE '__(APP_[A-Z]+|THEME_COLOR)__' index.html app.js app.css data.js manifest.json service-worker.js diag.html README.md >/dev/null 2>&1; then
-  echo "  KO  un jeton __APP_*/__THEME_COLOR__ n'a pas ete substitue :"
-  grep -nE '__(APP_[A-Z]+|THEME_COLOR)__' index.html app.js app.css data.js manifest.json service-worker.js diag.html README.md 2>/dev/null | sed 's/^/     /'
+if grep -lE '__(APP|THEME)_[A-Z]+__' index.html app.js app.css data.js manifest.json service-worker.js diag.html README.md >/dev/null 2>&1; then
+  echo "  KO  un jeton __APP_*__ / __THEME_*__ n'a pas ete substitue :"
+  grep -nE '__(APP|THEME)_[A-Z]+__' index.html app.js app.css data.js manifest.json service-worker.js diag.html README.md 2>/dev/null | sed 's/^/     /'
   fail=1
 else
   echo "  ok  aucun"

@@ -50,7 +50,9 @@
   }
   // Liste des fichiers de la coque declaree dans service-worker.js.
   function parseShell(swText) {
-    var m = /APP_SHELL\s*=\s*\[([\s\S]*?)\]/.exec(swText || '');
+    // commentaires retires : une apostrophe (« l'app ») y passerait pour un guillemet
+    var src = String(swText || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s,;[])\/\/[^\n]*/g, '$1');
+    var m = /APP_SHELL\s*=\s*\[([\s\S]*?)\]/.exec(src);
     if (!m) return [];
     var out = [], re = /['"]([^'"]+)['"]/g, x;
     while ((x = re.exec(m[1]))) out.push(x[1]);

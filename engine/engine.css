@@ -1,33 +1,13 @@
-/* pwa-engine — coque visuelle commune.
+/* pwa-engine — structure commune, sans parti pris visuel.
  *
  * Importee en tete de app.css :   @import "engine/engine.css";
- * L'app redefinit ensuite les variables --* de :root et ajoute ses styles.
+ * Police du systeme, couleurs sobres, clair ou sombre selon l'appareil. Pour un
+ * autre look : redefinis les tokens de :root dans app.css, ou pars d'un theme
+ * tout fait (dossier themes/ de la boite a outils, copie dans theme/ de l'app).
  *
- * Theme par defaut "nuit violette". Tout est pilote par des tokens :root :
- * surcharge --bg / --yellow / --blue / ... dans app.css et le reste suit
- * (les teintes translucides sont derivees en color-mix). color-mix() est
- * suppose disponible (Safari 16.2+, Chrome/Firefox 2023+).
+ * Forcer un mode : <html data-theme="light"> ou "dark".
+ * color-mix() est suppose disponible (Safari 16.2+, Chrome/Firefox 2023+).
  */
-
-/* Nunito, auto-hebergee pour rester dispo hors-ligne. Retire ces blocs (et le
-   dossier engine/fonts/) si tu veux une autre police : le fallback system-ui
-   prend le relais. */
-@font-face {
-  font-family: 'Nunito';
-  font-style: normal;
-  font-weight: 400 900;
-  font-display: swap;
-  src: url('fonts/nunito-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Nunito';
-  font-style: normal;
-  font-weight: 400 900;
-  font-display: swap;
-  src: url('fonts/nunito-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
@@ -37,119 +17,110 @@ img { max-width: 100%; }
 
 /* Focus visible seulement au clavier (pas au clic/tap). */
 :focus:not(:focus-visible) { outline: none; }
+/* Titres d'ecran focalises par le moteur pour les lecteurs d'ecran : pas un bouton. */
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus, .screen[tabindex="-1"]:focus { outline: none; }
 :focus-visible {
-  outline: 2px solid var(--focus, var(--blue));
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
 /* Lien d'evitement : cache jusqu'a recevoir le focus clavier. */
 .skip-link {
-  position: fixed; top: 8px; left: 8px; z-index: 1000;
+  position: fixed; top: 8px; inset-inline-start: 8px; z-index: 1000;
   padding: 8px 14px; border-radius: 10px;
-  background: var(--yellow); color: var(--bg);
-  font-weight: 800; text-decoration: none;
+  background: var(--accent); color: var(--on-accent);
+  font-weight: 700; text-decoration: none;
   transform: translateY(-160%);
   transition: transform 0.15s ease;
 }
 .skip-link:focus { transform: none; }
 
-:root {
-  /* Police */
-  --font: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+/* ---------------------------------------------------------------- Tokens */
+/* :where() = specificite nulle : le :root d'un theme ou de app.css gagne toujours,
+   y compris sur les valeurs du mode sombre. */
+:where(:root) {
+  color-scheme: light;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Fond */
-  --bg: #1A0A2E;
-  --bg-deep: #12071F;
-  --bg-grad-top: #1B0C2D;
-  --bg-glow: rgba(124, 92, 255, 0.35);
-
-  /* Surfaces */
-  --card: #2D1553;
-  --card-border: #3D1F72;
-  --panel-border: rgba(255, 214, 10, 0.25);
-  --track: #3D1F72;                 /* barres / jauges vides */
-  --shadow: rgba(11, 7, 18, 0.26);
-  --radius: 18px;
+  /* Fond et surfaces */
+  --bg: #F6F7F9;
+  --card: #FFFFFF;
+  --card-border: #DADDE3;
+  --track: #E3E6EB;                 /* barres / jauges vides */
+  --radius: 12px;
 
   /* Texte */
-  --ink: #F0E6FF;
-  --ink-soft: #D6C4FF;
-  --ink-dim: #A98BD4;               /* remonte pour le contraste (AA sur --bg-deep) */
-  --purple-light: #F0E6FF;          /* retro-compat */
+  --ink: #1B1D22;
+  --ink-soft: #3F444E;
+  --ink-dim: #5C626E;
 
-  /* Accents */
-  --yellow: #FFD60A;
-  --green: #4ADE80;
-  --red: #FF6B6B;
-  --blue: #60A5FA;
-  --streak: #FF8C3C;               /* badge de serie */
-  --focus: var(--blue);
-
-  /* Teintes derivees (suivent l'accent si tu le surcharges) */
-  --blue-tint: color-mix(in srgb, var(--blue) 12%, transparent);
-  --blue-soft: color-mix(in srgb, var(--blue) 18%, transparent);
-  --blue-line: color-mix(in srgb, var(--blue) 32%, transparent);
-  --blue-edge: color-mix(in srgb, var(--blue) 55%, transparent);
-  --streak-tint: color-mix(in srgb, var(--streak) 16%, transparent);
-  --streak-line: color-mix(in srgb, var(--streak) 35%, transparent);
-  --yellow-glow: color-mix(in srgb, var(--yellow) 45%, transparent);
-
-  /* Etoiles */
-  --star-color: #FFFFFF;
+  /* Couleurs par ROLE */
+  --accent: #2457C5;                /* action principale */
+  --on-accent: #FFFFFF;             /* texte pose sur --accent */
+  --second: #4A5160;                /* elements secondaires : version, installation */
+  --ok: #1B7F43;
+  --warn: #A86400;
+  --danger: #C62828;
+  --streak: #944200;                /* badge de serie */
+  --focus: var(--accent);
 
   /* Gabarit */
   --maxw: 540px;
 }
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #15171B; --card: #1F2227; --card-border: #363B44; --track: #363B44;
+    --ink: #EEF0F3; --ink-soft: #CDD2DA; --ink-dim: #A3AAB6;
+    --accent: #8FB4FF; --on-accent: #0E1626; --second: #B4BCCA;
+    --ok: #6FCF97; --warn: #F0B45B; --danger: #FF8A80; --streak: #FFAA70;
+  }
+}
+:where(:root[data-theme="dark"]) {
+  color-scheme: dark;
+  --bg: #15171B; --card: #1F2227; --card-border: #363B44; --track: #363B44;
+  --ink: #EEF0F3; --ink-soft: #CDD2DA; --ink-dim: #A3AAB6;
+  --accent: #8FB4FF; --on-accent: #0E1626; --second: #B4BCCA;
+  --ok: #6FCF97; --warn: #F0B45B; --danger: #FF8A80; --streak: #FFAA70;
+}
+
+/* Teintes derivees (suivent la couleur si tu la surcharges) */
+:where(:root) {
+  --second-tint: color-mix(in srgb, var(--second) 10%, transparent);
+  --second-soft: color-mix(in srgb, var(--second) 16%, transparent);
+  --second-line: color-mix(in srgb, var(--second) 30%, transparent);
+  --second-edge: color-mix(in srgb, var(--second) 55%, transparent);
+  --streak-tint: color-mix(in srgb, var(--streak) 14%, transparent);
+  --streak-line: color-mix(in srgb, var(--streak) 35%, transparent);
+
+  /* Particules de AppEngine.fx.burst() */
+  --burst-1: var(--accent); --burst-2: var(--ok); --burst-3: var(--warn);
+  --burst-4: var(--second); --burst-5: var(--streak);
+  --burst-no-1: var(--danger); --burst-no-2: var(--warn); --burst-no-3: var(--ink-dim);
+
+  /* Noms d'avant la v2, pour les var(--yellow)... encore presents dans une app. */
+  --yellow: var(--accent);  --blue: var(--second);  --green: var(--ok);  --red: var(--danger);
+  --bg-deep: var(--bg);  --bg-grad-top: var(--bg);  --bg-glow: transparent;
+  --purple-light: var(--ink);  --panel-border: var(--card-border);
+  --shadow: rgba(0, 0, 0, 0.18);  --yellow-glow: transparent;
+  --blue-tint: var(--second-tint);  --blue-soft: var(--second-soft);
+  --blue-line: var(--second-line);  --blue-edge: var(--second-edge);
+}
 
 body {
   font-family: var(--font);
-  background: var(--bg-deep);
+  background: var(--bg);
   min-height: 100dvh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
   color: var(--ink);
   overflow: hidden;
   overscroll-behavior: none;
-}
-/* Fond "nuit" fixe au viewport : pas de couture quand on scrolle. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at top, var(--bg-glow), transparent 38%),
-    linear-gradient(180deg, var(--bg-grad-top) 0%, var(--bg-deep) 100%);
-}
-
-/* --------------------------------------------------------------- Etoiles */
-.stars {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  pointer-events: none; z-index: 0; overflow: hidden;
-}
-.star {
-  position: absolute;
-  /* L'eclat propre a chaque etoile (--op) est porte par la couleur, PAS par
-     l'animation : des keyframes qui lisent une variable (opacity: var(--op))
-     ne peuvent pas tourner sur le compositeur. Le navigateur recalculait alors
-     les styles de toute la page a chaque image, en permanence (plus de la
-     moitie du fil principal d'un telephone en pleine partie). Ici, keyframes a
-     valeurs fixes = animation entierement sur le GPU. */
-  background: color-mix(in srgb, var(--star-color) calc(var(--op, 0.6) * 100%), transparent);
-  border-radius: 50%;
-  opacity: 0;
-  will-change: opacity, transform;
-  animation: twinkle var(--d) ease-in-out infinite var(--delay);
-}
-@keyframes twinkle {
-  0%, 100% { opacity: 0; transform: scale(0.5); }
-  50% { opacity: 1; transform: scale(1); }
 }
 
 /* ------------------------------------------------------------- Conteneur */
@@ -165,37 +136,22 @@ body::before {
   position: relative;
   text-align: center;
   width: 100%;
-  padding-top: 22px;
+  padding-top: 26px;
 }
-.header h1 {
-  font-size: clamp(1.7rem, 5.4vw, 2.5rem);
-  font-weight: 900;
-  color: var(--yellow);
-  text-shadow: 0 0 20px var(--yellow-glow), 0 6px 18px var(--shadow);
-  letter-spacing: -0.8px;
-  line-height: 1.1;
-}
-.header p { font-size: 0.92rem; color: var(--ink-soft); margin-top: 6px; }
+.header h1 { font-size: clamp(1.6rem, 5.4vw, 2.2rem); font-weight: 700; line-height: 1.15; }
+.header p { font-size: 1rem; color: var(--ink-soft); margin-top: 6px; }
 
 .version-badge {
-  position: absolute; top: 0; right: 0;
+  position: absolute; top: 0; inset-inline-end: 0;
   display: inline-block;
-  font-size: 0.56rem; font-weight: 800;
-  letter-spacing: 0.08em; text-transform: uppercase;
-  background: var(--blue-tint);
-  color: var(--blue);
-  border: 1px solid var(--blue-line);
-  border-radius: 999px;
-  padding: 4px 8px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  font-size: 0.75rem; color: var(--ink-dim);
 }
-
 .streak-badge {
   display: inline-block; margin: 8px auto 0;
   background: var(--streak-tint); color: var(--streak);
   border: 1px solid var(--streak-line); border-radius: 999px;
   padding: 4px 12px;
-  font-size: 0.8rem; font-weight: 900; letter-spacing: 0.2px;
+  font-size: 0.875rem; font-weight: 700;
 }
 
 /* ------------------------------------------------ Bandeau d'installation */
@@ -204,31 +160,33 @@ body::before {
   flex-wrap: wrap; gap: 10px 14px;
   width: 100%;
   padding: 10px 14px;
-  border: 1px solid var(--blue-line);
-  border-radius: 16px;
-  background: var(--blue-tint);
+  border: 1px solid var(--second-line);
+  border-radius: var(--radius);
+  background: var(--second-tint);
 }
 .install-btn {
+  min-height: 44px;
   padding: 10px 18px;
-  border: 2px solid var(--blue-edge); border-radius: 999px;
-  background: var(--blue-soft); color: var(--ink);
-  font-weight: 900; font-size: 0.95rem;
+  border: 1px solid var(--second-edge); border-radius: var(--radius);
+  background: var(--second-soft); color: var(--ink);
+  font-weight: 700; font-size: 1rem;
   cursor: pointer;
   transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
 }
 .install-btn:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) {
-  .install-btn:hover { background: var(--blue-line); border-color: var(--blue); }
+  .install-btn:hover { background: var(--second-line); border-color: var(--second); }
 }
 .install-btn:disabled { opacity: 0.5; cursor: default; }
 .install-dismiss {
+  min-height: 44px; padding: 0 8px;
   background: none; border: none; color: var(--ink-dim);
-  font-size: 0.82rem; font-weight: 700;
+  font-size: 0.875rem;
   cursor: pointer; text-decoration: underline;
 }
 .install-hint {
   width: 100%; text-align: center;
-  font-size: 0.82rem; font-weight: 700; color: var(--ink-soft);
+  font-size: 0.875rem; color: var(--ink-soft);
   line-height: 1.4;
 }
 
@@ -245,43 +203,29 @@ body.screen-active {
 }
 
 /* -------------------------------------------------- Briques utilitaires */
-.panel {
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--card) 96%, transparent),
-    color-mix(in srgb, var(--bg) 94%, transparent));
-  border-radius: 24px;
-  padding: 20px;
-  width: 100%;
-  border: 2px solid var(--panel-border);
-  box-shadow: 0 14px 30px var(--shadow);
-}
-.card {
+.panel, .card {
   background: var(--card);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 16px;
   width: 100%;
-  border: 1px solid var(--card-border);
 }
+.panel { padding: 20px; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 12px 16px; border: none; border-radius: 14px;
-  font-weight: 800; font-size: 1rem;
+  min-height: 44px;
+  padding: 12px 16px; border: none; border-radius: var(--radius);
+  font-weight: 700; font-size: 1rem;
   cursor: pointer; transition: transform 0.12s ease, background 0.12s ease;
 }
 .btn:active { transform: scale(0.98); }
-.btn--primary {
-  background: var(--yellow);
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--yellow) 86%, white),
-    color-mix(in srgb, var(--yellow) 92%, black));
-  color: var(--bg);
-  box-shadow: 0 8px 20px var(--yellow-glow);
-}
-.btn--primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-.btn--ghost {
-  background: none; color: var(--ink-dim); font-weight: 700; font-size: 0.85rem;
-  padding: 6px 8px;
-}
+.btn--primary { background: var(--accent); color: var(--on-accent); }
+.btn--primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn--ghost { background: none; color: var(--ink-dim); }
+/* Deuxieme appui demande (AppEngine.confirmTap / leaveGuard). */
+.is-confirming { color: var(--danger); outline: 2px solid var(--danger); outline-offset: 2px; }
+.btn--primary.is-confirming { background: var(--danger); color: var(--bg); }
+
 
 /* ------------------------------------------- Pied de l'accueil (liens rares) */
 /* Liens peu frequents (reinitialiser, diagnostic), a l'ecart des reglages pour
@@ -291,8 +235,8 @@ body.screen-active {
   gap: 4px 22px; width: 100%; margin-top: 6px;
 }
 .diag-link {
-  background: none; border: none; padding: 10px 4px;
-  color: var(--ink-dim); font-size: 0.78rem; font-weight: 700;
+  background: none; border: none; padding: 14px 4px;
+  color: var(--ink-dim); font-size: 0.875rem;
   cursor: pointer; text-decoration: underline;
 }
 
@@ -320,6 +264,7 @@ body.screen-active {
 .shake { animation: shake 0.4s ease; }
 
 /* ------------------------------------------------------------- Semaine */
+.week-title { font-size: 1rem; text-align: center; margin: 16px 0 10px; }
 .week-bars {
   display: flex; align-items: flex-end; justify-content: space-between;
   gap: 6px; height: 74px; padding: 0 4px; width: 100%;
@@ -330,20 +275,19 @@ body.screen-active {
 }
 .week-bar {
   width: 100%; max-width: 26px; min-height: 3px;
-  background: var(--track); border-radius: 6px 6px 3px 3px;
+  background: var(--track); border-radius: 3px 3px 0 0;
   transition: height 0.4s ease;
 }
-.week-lab { font-size: 0.68rem; font-weight: 800; color: var(--ink-dim); }
-.week-summary { text-align: center; font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); margin-top: 10px; }
+.week-lab { font-size: 0.75rem; color: var(--ink-dim); }
+.week-summary { text-align: center; font-size: 0.875rem; color: var(--ink-soft); margin-top: 10px; }
 
 /* ---------------------------------------------------------- Contraste eleve */
 @media (prefers-contrast: more) {
   :root {
     --ink-dim: var(--ink-soft);
-    --panel-border: var(--yellow);
-    --card-border: var(--blue);
-    --blue-line: var(--blue);
-    --blue-edge: var(--blue);
+    --card-border: var(--ink-soft);
+    --second-line: var(--second);
+    --second-edge: var(--second);
     --streak-line: var(--streak);
     --track: color-mix(in srgb, var(--ink-dim) 55%, transparent);
   }
@@ -359,16 +303,14 @@ body.screen-active {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .star { opacity: 1; }                 /* visibles mais figees (eclat dans la couleur) */
 }
 
 /* --------------------------------------------------------------- Print */
 @media print {
   body { background: #fff; color: #000; }
-  .stars, .burst-container, .install-row, .screen:not(.active) { display: none !important; }
+  .burst-container, .install-row, .screen:not(.active) { display: none !important; }
 }
 
 @media (max-width: 420px) {
   .container { gap: 12px; }
-  .panel { padding-left: 18px; padding-right: 18px; }
 }

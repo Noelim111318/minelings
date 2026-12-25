@@ -17,11 +17,9 @@ command -v perl >/dev/null 2>&1 || { echo "perl requis" >&2; exit 1; }
 NEW="${1:-}"
 DIR="${2:-$PWD}"
 
-case "$NEW" in
-  v[0-9]*) ;;
-  "") echo "usage: $0 vX.Y.Z [dossier-app]" >&2; exit 2 ;;
-  *)  echo "version attendue sous la forme vX.Y.Z (ex: v1.2.0)" >&2; exit 2 ;;
-esac
+[ -n "$NEW" ] || { echo "usage: $0 vX.Y.Z [dossier-app]" >&2; exit 2; }
+printf '%s' "$NEW" | perl -0777 -ne 'exit !/\Av[0-9]+(?:\.[0-9]+)*(?:-[0-9A-Za-z.]+)?\z/' || {
+  echo "version attendue sous la forme vX.Y.Z (ex: v1.2.0, v2.0.0-beta.1)" >&2; exit 2; }
 [ -d "$DIR" ] || { echo "dossier introuvable : $DIR" >&2; exit 1; }
 
 export V_NEW="$NEW"
