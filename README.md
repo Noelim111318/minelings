@@ -2,7 +2,7 @@
 
 Un petit jeu de réflexion pour toute la famille, dès 8 ans. Des mineurs avancent tout seuls dans une grotte noire et n'éclairent que devant eux. Donne-leur des métiers pour en ramener au moins 12 sur 20 à la sortie.
 
-- 6 niveaux, en français et en anglais
+- 12 niveaux, de Facile à Expert, en français et en anglais
 - Fonctionne au doigt ou à la souris, installable, jouable hors ligne
 
 ## Lancer le jeu en local

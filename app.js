@@ -1,7 +1,7 @@
 /* Minelings — tout le jeu. La coque PWA vient de engine/ (ne pas modifier ici). */
 {
 'use strict';
-const APP_VERSION='v1.1.2';
+const APP_VERSION='v1.2.0';
 const $=i=>document.getElementById(i),E=window.AppEngine;
 let mode='start';
 /* ---------- Coque PWA : pwa-engine (stockage, mises à jour, installation, journal) ---------- */
@@ -16,12 +16,12 @@ const TXT={
 fr:{saved:'Sauvés',lost:'Perdus',finish:'Terminer',retry:'Rejouer',skip:"Sans aide",play:'Jouer',again:'Rejouer',level:'Niveau',nextL:'Niveau suivant',menu:'Menu',lang:'English',
  pitch:'La grotte est noire. Guide les mineurs vers la sortie : ils n’éclairent que devant eux.',
  tunnel:'Tunnel',hole:'Trou',ladder:'Échelle',bridge:'Pont',block:'Bloquer',torch:'Torche',pause:'Pause',go:'Jouer',fast:'Vite',son:'Son',soff:'Muet',
- h:[['Un ravin ! Choisis Pont, puis touche le mineur fléché.','Vite, retiens les autres : choisis Bloquer et touche le mineur suivant.','Le pont est fini. Touche le bloqueur pour le libérer.','Un mur ! Choisis Tunnel, puis touche le mineur : il creusera en y arrivant.','Un bord, et tout est noir en bas. Choisis Torche pour éclairer plus loin.','Trop haut ! Mais il y a une corniche dessous. Choisis Trou pour descendre avant le bord.'],['Un mur ! Choisis Tunnel, puis touche le mineur fléché.','Mur fissuré = ravin derrière ! Choisis Pont et retouche le même mineur : il enchaînera tout seul.','Retiens les autres : choisis Bloquer et touche le mineur suivant.','Ce cristal est trop dur à creuser. Choisis Trou pour passer par en dessous.','Un fossé ! Choisis Échelle pour remonter.','Il y a encore un ravin là-haut. Donne-lui Pont en avance.','La voie est libre ! Touche le bloqueur pour le libérer.']],intro:{2:'Un mur fissuré cache un ravin… Regarde bien des deux côtés.',3:'On part vers la gauche ! Le cristal ne se creuse pas, même au sol.',4:'Cette fois, il faut monter.',5:'Le grand noir ! Envoie un seul mineur préparer le chemin.'},ok:'OK',sure:'Sûr ?',install:'Installer',later:'Plus tard',ios:'Sur iPhone ou iPad : touche Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».',stuck:'Un mineur est coincé ! Choisis Échelle, puis touche-le.',
+ h:[['Un ravin ! Choisis Pont, puis touche le mineur fléché.','Vite, retiens les autres : choisis Bloquer et touche le mineur suivant.','Le pont est fini. Touche le bloqueur pour le libérer.','Un mur ! Choisis Tunnel, puis touche le mineur : il creusera en y arrivant.','Un bord, et tout est noir en bas. Choisis Torche pour éclairer plus loin.','Trop haut ! Mais il y a une corniche dessous. Choisis Trou pour descendre avant le bord.'],['Un mur ! Choisis Tunnel, puis touche le mineur fléché.','Mur fissuré = ravin derrière ! Choisis Pont et retouche le même mineur : il enchaînera tout seul.','Retiens les autres : choisis Bloquer et touche le mineur suivant.','Ce cristal est trop dur à creuser. Choisis Trou pour passer par en dessous.','Un fossé ! Choisis Échelle pour remonter.','Il y a encore un ravin là-haut. Donne-lui Pont en avance.','La voie est libre ! Touche le bloqueur pour le libérer.']],intro:{2:'Un mur fissuré cache un ravin… Regarde bien des deux côtés.',3:'On part vers la gauche ! Le cristal ne se creuse pas, même au sol.',4:'Cette fois, il faut monter.',5:'Le grand noir ! Envoie un seul mineur préparer le chemin.',6:'Deux ravins à la suite. Sur le pilier, il faudra faire vite, ou mettre en pause.',7:'La salle du bas est trop profonde pour sauter. Une échelle dans le trou amortit la chute, même si on creuse encore dessous.',8:'Regarde bien les murs et le sol avant de creuser.',9:'Un seul mineur, six métiers à la suite. Prépare ses ordres d’avance.',10:'Tout en haut à gauche, et presque pas de place entre deux obstacles.',11:'Le cœur de la montagne. Tout ce que tu sais faire, et rien de trop.'},diff:['Facile','Moyen','Difficile','Expert'],gem:'Trésor !',gemY:'Coffre trouvé !',gemN:'Il reste un coffre à trouver.',ok:'OK',sure:'Sûr ?',install:'Installer',later:'Plus tard',ios:'Sur iPhone ou iPad : touche Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».',stuck:'Un mineur est coincé ! Choisis Échelle, puis touche-le.',
  wide:'Vue large',near:'Vue proche',off:n=>`Voir les ${n} mineurs hors de l’écran`,win:'Bravo !',lose:'Presque !',res:(s,n)=>`${s} mineur${s>1?'s':''} sauvé${s>1?'s':''} sur 20.`,next:n=>` Encore ${n} pour la prochaine étoile.`,need:' Il en faut 12 pour gagner.',best:b=>` Ton record : ${b}.`},
 en:{saved:'Saved',lost:'Lost',finish:'Finish',retry:'Restart',skip:'No tips',play:'Play',again:'Play again',level:'Level',nextL:'Next level',menu:'Menu',lang:'Français',
  pitch:'The cave is pitch dark. Guide the miners to the exit: they only light what is ahead of them.',
  tunnel:'Tunnel',hole:'Hole',ladder:'Ladder',bridge:'Bridge',block:'Block',torch:'Torch',pause:'Pause',go:'Play',fast:'Fast',son:'Sound',soff:'Muted',
- h:[['A chasm! Pick Bridge, then tap the miner with the arrow.','Quick, hold the others back: pick Block and tap the next miner.','The bridge is done. Tap the blocker to let him go.','A wall! Pick Tunnel, then tap the miner: he will dig when he gets there.','An edge, and it is all dark below. Pick Torch to throw some light.','Too high! But there is a ledge below. Pick Hole to go down before the edge.'],['A wall! Pick Tunnel, then tap the miner with the arrow.','Cracked wall = chasm behind! Pick Bridge and tap the same miner again: he will do both.','Hold the others back: pick Block and tap the next miner.','This crystal is too hard to dig. Pick Hole to go underneath.','A pit! Pick Ladder to climb out.','There is another chasm up there. Give him Bridge in advance.','The way is clear! Tap the blocker to let him go.']],intro:{2:'A cracked wall hides a chasm… Look carefully on both sides.',3:'We are heading left! Crystal cannot be dug, not even in the floor.',4:'This time, you have to go up.',5:'The great dark! Send a single miner to prepare the way.'},ok:'OK',sure:'Sure?',install:'Install',later:'Later',ios:'On iPhone or iPad: tap Share (the square with an arrow), then “Add to Home Screen”.',stuck:'A miner is stuck! Pick Ladder, then tap him.',
+ h:[['A chasm! Pick Bridge, then tap the miner with the arrow.','Quick, hold the others back: pick Block and tap the next miner.','The bridge is done. Tap the blocker to let him go.','A wall! Pick Tunnel, then tap the miner: he will dig when he gets there.','An edge, and it is all dark below. Pick Torch to throw some light.','Too high! But there is a ledge below. Pick Hole to go down before the edge.'],['A wall! Pick Tunnel, then tap the miner with the arrow.','Cracked wall = chasm behind! Pick Bridge and tap the same miner again: he will do both.','Hold the others back: pick Block and tap the next miner.','This crystal is too hard to dig. Pick Hole to go underneath.','A pit! Pick Ladder to climb out.','There is another chasm up there. Give him Bridge in advance.','The way is clear! Tap the blocker to let him go.']],intro:{2:'A cracked wall hides a chasm… Look carefully on both sides.',3:'We are heading left! Crystal cannot be dug, not even in the floor.',4:'This time, you have to go up.',5:'The great dark! Send a single miner to prepare the way.',6:'Two chasms in a row. On the pillar, be quick, or pause the game.',7:'The lower hall is too deep to jump. A ladder in the hole softens the fall, even if you keep digging below it.',8:'Look closely at the walls and the floor before digging.',9:'One miner, six jobs in a row. Give him orders in advance.',10:'Up to the top left, with hardly any room between two obstacles.',11:'The heart of the mountain. Everything you know, and nothing to spare.'},diff:['Easy','Medium','Hard','Expert'],gem:'Treasure!',gemY:'Chest found!',gemN:'There is still a chest to find.',ok:'OK',sure:'Sure?',install:'Install',later:'Later',ios:'On iPhone or iPad: tap Share (the square with an arrow), then “Add to Home Screen”.',stuck:'A miner is stuck! Pick Ladder, then tap him.',
  wide:'Zoom out',near:'Zoom in',off:n=>`Show ${n} miners off screen`,win:'Well done!',lose:'So close!',res:s=>`${s} miners saved out of 20.`,next:n=>` ${n} more for the next star.`,need:' You need 12 to win.',best:b=>` Your best: ${b}.`}};
 const store=E.store;
 let lang=store.load('lang',null)||((navigator.language||'fr').startsWith('fr')?'fr':'en');
@@ -93,6 +93,25 @@ function paint(x0,y0,x1,y1){
  }
  tg.putImageData(im,x0,y0);
 }
+// fossiles dessinés sur la paroi du fond : visibles à la lampe, ou en creusant devant
+const OS1='#efe4c8',OS2='#b9a983',OS0='#29263f';
+const trait=(R,pts,w,c)=>{for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[p,q]=pts[i],n=Math.max(Math.abs(p-a),Math.abs(q-b),1);for(let k=0;k<=n;k++)R(Math.round(a+(p-a)*k/n),Math.round(b+(q-b)*k/n),w,w,c)}};
+const FOSSIL={
+ rex(x,y,R){ // tyrannosaure, 62 x 32
+  const P=a=>a.map(([p,q])=>[x+p,y+q]);
+  trait(R,P([[0,3],[8,8],[18,11],[30,10],[39,6],[45,5]]),2,OS2);
+  for(const[p,q]of[[2,4],[6,7],[10,9],[14,10],[18,11],[22,11],[26,10],[30,10],[34,8],[38,6],[42,5]])R(x+p,y+q-1,2,3,OS1);
+  for(let i=0;i<5;i++)trait(R,P([[24+i*3,12],[25+i*3,16],[23+i*3,20-i%2]]),1,OS1);
+  R(x+16,y+11,7,4,OS1);trait(R,P([[19,15],[15,20],[20,25],[18,29]]),2,OS1);R(x+17,y+30,7,2,OS1);trait(R,P([[22,15],[24,21],[21,26],[25,30]]),2,OS2);R(x+24,y+30,6,2,OS2);
+  trait(R,P([[37,12],[40,15],[38,17]]),1,OS1);
+  R(x+44,y,16,7,OS1);R(x+46,y-1,10,1,OS1);R(x+48,y+2,3,3,OS0);R(x+56,y+2,1,1,OS0);R(x+46,y+9,13,3,OS1);for(let i=0;i<5;i++){R(x+49+i*2,y+7,1,1,OS1);R(x+50+i*2,y+8,1,1,OS2)}},
+ crane(x,y,R){ // tricératops de face, 22 x 20
+  R(x-10,y-4,21,9,OS2);R(x-8,y-6,17,11,OS1);for(let i=-8;i<9;i+=4)R(x+i,y-7,2,2,OS1);R(x-4,y+4,9,8,OS1);R(x-2,y+11,5,3,OS2);R(x-6,y+1,3,3,OS0);R(x+4,y+1,3,3,OS0);R(x-1,y+8,1,2,OS0);R(x+1,y+8,1,2,OS0);
+  trait(R,[[x-7,y-3],[x-9,y-9]],2,'#fff7e2');trait(R,[[x+7,y-3],[x+9,y-9]],2,'#fff7e2');R(x,y+2,1,3,'#fff7e2')},
+ ammonite(x,y,R){for(let a=0;a<15;a+=.09){const q=9.5*Math.exp(-a*.13);R(Math.round(x+Math.cos(a)*q),Math.round(y+Math.sin(a)*q),2,2,a%.72<.3?OS2:OS1)}},
+ poisson(x,y,R){R(x-13,y-1,22,1,OS1);for(let i=0;i<7;i++){const h=1+Math.round(4*Math.sin((i+1)/8*Math.PI));R(x-9+i*3,y-1-h,1,h*2+1,OS1)}R(x+9,y-4,6,7,OS1);R(x+12,y-2,1,2,OS0);R(x+15,y-2,2,3,OS1);trait(R,[[x-13,y-1],[x-18,y-5]],1,OS1);trait(R,[[x-13,y-1],[x-18,y+4]],1,OS1)},
+ os(x,y,R){trait(R,[[x-6,y+3],[x+6,y-3]],2,OS1);for(const[a,b]of[[-8,2],[-7,5],[6,-6],[8,-3]])R(x+a,y+b,3,3,OS1)},
+ oeufs(x,y,R){for(const[a,c]of[[-8,'#d9e6c4'],[0,'#e6d7f0'],[8,'#cfe3ee']]){R(x+a-2,y-8,5,8,c);R(x+a-3,y-6,7,5,c);R(x+a-1,y-5,1,1,OS2);R(x+a+1,y-3,1,1,OS2)}for(let i=-13;i<14;i+=2)R(x+i,y-1-(i&2?1:0),3,2,'#8a6a45')}};
 function paintBack(){
  const im=bg.createImageData(W,H),d=im.data;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=n2(x,y,22)*.6+n2(x+90,y*2,7)*.3+hash(x,y+7)*.1,i=(y*W+x)*4,q=Math.floor(s*6)/6;d[i]=(38+q*34)*LV.tint[0];d[i+1]=(38+q*30)*LV.tint[1];d[i+2]=(66+q*44)*LV.tint[2];d[i+3]=255}
@@ -101,14 +120,30 @@ function paintBack(){
  const R=(x,y,w,h,c)=>{bg.fillStyle=c;bg.fillRect(x,y,w,h)};
  const prop=(x,t,b)=>{R(x,t,4,b-t,'#7a4d35');R(x,t,1,b-t,'#a06a45');R(x+34,t,4,b-t,'#7a4d35');R(x+34,t,1,b-t,'#a06a45');R(x-4,t-1,46,5,'#8d5b3c');R(x-4,t-1,46,1,'#b87d52');R(x+17,t+4,1,6,'#33304f');R(x+15,t+10,5,5,'#c9853f')};
  const cry=(x,y,c,l)=>{for(const[dx,h,w]of[[0,7,9],[7,3,5],[-6,4,5]]){R(x+dx,y-h,1,h,'#d9cdb8');R(x+dx-(w>>1),y-h-1,w,1,l);R(x+dx-(w>>1),y-h-2,w,1,c);R(x+dx-(w>>1)+1,y-h-3,w-2,1,c);R(x+dx-1,y-h-3,1,1,l);R(x+dx+1,y-h-2,1,1,l)}};
- LV.props(prop,(x,y,k)=>cry(x,y,...[['#4fb3c8','#b8f3ff'],['#e06a8c','#ffc6d8'],['#f08a4b','#ffe0b8']][k]));
+ for(const[k,x,y]of LV.f||[])FOSSIL[k](x,y,R);
+ // un étai ne passe jamais devant un fossile
+ const FW={rex:[0,60,42],crane:[-11,22,30],poisson:[-18,36,14],ammonite:[-9,18,18],os:[-10,20,14]};
+ const libre=(x,t,b)=>!(LV.f||[]).some(([k,fx,fy])=>FW[k]&&fx+FW[k][0]+6<x+42&&fx+FW[k][0]+FW[k][1]-6>x-4&&fy<b&&fy+FW[k][2]>t);
+ LV.props((x,t,b)=>{if(libre(x,t,b))prop(x,t,b)},(x,y,k)=>cry(x,y,...[['#4fb3c8','#b8f3ff'],['#e06a8c','#ffc6d8'],['#f08a4b','#ffe0b8']][k]));
 }
 const ground=(x,y)=>{while(y<H&&!solid(x,y))y++;return y};
 /* ---------- État ---------- */
-let ladders=[],stuckTip,M,torches,parts,stock,tick,spawned,saved,lost,job,paused,fast,tips=true,step,hint,bridges,torchDown,endT;
+let chest,bats=[],eyes=[],conf=[],ladders=[],stuckTip,M,torches,parts,stock,tick,spawned,saved,lost,job,paused,fast,tips=true,step,hint,bridges,torchDown,endT;
 function reset(){
  LV=LEVELS[lv];EXIT.x=LV.exit[0];LIFT.x=LV.lift[0];build();crackMap();for(let i=0;i<cold.length;i++)cold[i]=at(i%LW*2+1,(i/LW|0)*2+1)===HARD?1:0;paintBack();paint(0,0,W,H);M=[];torches=[];ladders=[];stuckTip=false;parts=[];stock={...LV.stock};tick=0;spawned=saved=lost=0;job=null;paused=false;fast=false;step=0;hint=null;bridges=0;torchDown=false;endT=0;
- seen.fill(0);lit.fill(0);EXIT.y=ground(EXIT.x,LV.exit[1]);LIFT.y=ground(LIFT.x,LV.lift[1]);cam.snap=true;cam.z=1;setScale();ui();
+ seen.fill(0);lit.fill(0);EXIT.y=ground(EXIT.x,LV.exit[1]);LIFT.y=ground(LIFT.x,LV.lift[1]);cam.snap=true;cam.z=1;setScale();
+ chest={x:LV.c[0],y:ground(LV.c[0],LV.c[1]),open:0};conf=[];
+ bats=LV.b.map((x,i)=>{let y=i%2&&!solid(x,120)?120:0;for(let k=0;!y&&k<150;k+=3)if(!solid(x,20+k))y=20+k;while(y>10&&!solid(x,y-1))y--;return{x,y,t:0,v:0}});
+ eyes=[];for(let k=0;k<90&&eyes.length<6;k++){const x=30+hash(k,lv+61)*580|0;let y=30+hash(k,lv+62)*110|0;if(solid(x,y))continue;y=ground(x,y)-7;if(y<150&&!solid(x+4,y)&&!solid(x-4,y)&&Math.abs(x-LIFT.x)>50&&eyes.every(e=>Math.abs(e.x-x)>60))eyes.push({x,y,p:hash(k,3)*9})}
+ ui();
+}
+const litAt=(x,y)=>lit[(y>>1)*LW+(x>>1)]||0;
+function decor(){ // chaque pas de jeu
+ if(!chest.open){const m=M.find(m=>m.s!=='gone'&&m.s!=='in'&&Math.abs(m.x-chest.x)<7&&Math.abs(m.y-chest.y)<9);
+  if(m){chest.open=1;store.save('coffre-'+(lv+1),true);for(let i=0;i<34;i++)parts.push({x:chest.x,y:chest.y-8,vx:(Math.random()-.5)*2.2,vy:-1-Math.random()*1.9,l:50+Math.random()*40,c:['#ffd166','#fff0b0','#ff6b9d','#6be0ff'][i%4]});
+   [660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,.13,'triangle',f,.07),i*80));E.haptic('success');E.announce(TXT[lang].gem)}}
+ else chest.open++;
+ for(const b of bats){if(!b.t){if(litAt(b.x,b.y+3)>.45&&++b.v>25){b.t=1;b.d=b.x>W/2?-1:1;beep(1900,.05,'sine',2600,.025)}}else if(b.t<400){b.t++;b.x+=b.d*1.1;b.y+=Math.sin(b.t*.16)*.7+(b.t<26?.55:-.12)}}
 }
 /* ---------- Lumière : grille de 2 px ---------- */
 const LW=W/2,LH=H/2,seen=new Uint8Array(LW*LH),lit=new Float32Array(LW*LH),tgt=new Float32Array(LW*LH),lc=mk(LW,LH),lg=lc.getContext('2d'),li=lg.createImageData(LW,LH);
@@ -321,7 +356,91 @@ const LEVELS=[
    if(x>=346&&x<530)c(x,(x<496?147:86)+t*.3,164);
    if(x>=530&&x<622)c(x,80+t,120+f)}
   chasm(150,188,40,c);chasm(560,588,100,c)},
- props(prop,cry){prop(62,24,60);prop(206,24,60);prop(340,60,134);cry(96,59,0);cry(270,95,2);cry(320,133,1);cry(400,133,0);cry(470,167,2);cry(612,123,1)},steps:[]}];
+ props(prop,cry){prop(62,24,60);prop(206,24,60);prop(340,60,134);cry(96,59,0);cry(270,95,2);cry(320,133,1);cry(400,133,0);cry(470,167,2);cry(612,123,1)},steps:[]},
+{ // 7 : deux ponts d'affilée, avec un pilier au milieu
+ lift:[42,44],exit:[600,80],pools:[],tint:[1.12,.98,.82],stock:{tunnel:2,hole:2,ladder:2,bridge:3,block:3,torch:3},
+ carve(c){
+  for(let x=10;x<630;x++){const f=n1(x+540,17)*2-1,t=n1(x+220,13)*8-4;
+   if(x>=16&&x<360)c(x,22+t,62+f);
+   if(x>=360&&x<386)c(x,10,98,HARD);
+   if(x>=272&&x<470)c(x,(x<386?78:60)+t*.3,98+f);
+   if(x>=500&&x<622)c(x,58+t,98+f)}
+  chasm(150,190,50,c);chasm(218,258,50,c)},
+ props(prop,cry){prop(70,28,66);prop(290,28,66);prop(410,64,102);prop(530,64,102);cry(110,65,0);cry(204,65,2);cry(330,101,1);cry(450,101,0);cry(560,101,1)},steps:[]},
+{ // 8 : le puits est trop profond, une échelle amortit la chute
+ lift:[50,32],exit:[566,130],pools:[],tint:[.86,1.08,.8],stock:{tunnel:2,hole:3,ladder:2,bridge:1,block:2,torch:3},
+ carve(c){
+  for(let x=10;x<630;x++){const f=n1(x+640,17)*2-1,t=n1(x+350,13)*8-4;
+   if(x>=16&&x<310)c(x,16+t*.5,52+f);
+   if(x>=56&&x<410)c(x,116+t*.5,150+f);
+   if(x>=440&&x<622)c(x,108+t,150+f)}},
+ props(prop,cry){prop(90,20,56);prop(230,20,56);prop(130,120,154);prop(300,120,154);prop(480,112,154);cry(170,55,0);cry(290,55,1);cry(230,153,2);cry(380,153,0);cry(596,153,1)},steps:[]},
+{ // 9 : mur fissuré, sol de cristal, puis deux échelles
+ lift:[322,78],exit:[34,44],pools:[],cracks:[[384,440,52,124]],tint:[1.14,.86,.96],stock:{tunnel:2,hole:2,ladder:3,bridge:1,block:3,torch:3},
+ carve(c){
+  for(let x=10;x<630;x++){const f=n1(x+740,17)*2-1,t=n1(x+480,13)*8-4;
+   if(x>=262&&x<384){c(x,56+t,96+f);if(x<338)c(x,96+f,107,HARD)}
+   if(x>=244&&x<262)c(x,10,109,HARD);
+   if(x>=120&&x<384)c(x,(x<150?62:114)+t*.3,132+f);
+   if(x>=64&&x<120)c(x,(x<92?26:60)+t*.5,96+f);
+   if(x>=16&&x<64)c(x,22+t*.5,58+f);
+   if(x>=398&&x<426)c(x,114,132+f);
+   if(x>=540&&x<610)c(x,56+t,96+f)}
+  chasm(440,540,50,c)},
+ props(prop,cry){prop(290,62,100);prop(180,118,136);prop(560,62,100);cry(372,99,0);cry(230,135,2);cry(300,135,1);cry(78,99,0);cry(56,61,2)},steps:[]},
+{ // 10 : six métiers à enchaîner
+ lift:[40,42],exit:[600,82],pools:[[122,158]],cracks:[[96,122,16,92]],tint:[.8,.98,1.2],stock:{tunnel:2,hole:2,ladder:2,bridge:2,block:2,torch:2},
+ carve(c){
+  for(let x=10;x<630;x++){const f=n1(x+840,17)*2-1,t=n1(x+610,13)*8-4;
+   if(x>=16&&x<96)c(x,22+t,60+f);
+   if(x>=122&&x<200)c(x,22+t,60+f);
+   if(x>=200&&x<222)c(x,10,76,HARD);
+   if(x>=170&&x<300)c(x,(x<268?77:26)+t*.2,96+f);
+   if(x>=237&&x<255)c(x,112,130+f);
+   if(x>=300&&x<430)c(x,24+t,60+f);
+   if(x>=466&&x<622)c(x,(x<520?22:44)+t,(x<520?60:100)+f)}
+  chasm(122,158,40,c);chasm(342,394,50,c)},
+ props(prop,cry){prop(50,28,64);prop(302,30,64);prop(540,54,104);cry(80,63,1);cry(186,63,0);cry(286,99,2);cry(412,63,1);cry(500,63,0);cry(620,103,2)},steps:[]},
+{ // 11 : remontée vers la gauche, à peine la place de souffler
+ dir:-1,lift:[592,130],exit:[38,96],pools:[[430,466]],tint:[1.2,.92,.8],stock:{tunnel:2,hole:2,ladder:2,bridge:2,block:2,torch:2},
+ carve(c){
+  for(let x=10;x<630;x++){const f=n1(x+940,17)*2-1,t=n1(x+90,13)*8-4;
+   if(x>=486&&x<622)c(x,(x<530?74:112)+t,150+f);
+   if(x>=332&&x<486)c(x,72+t,114+f);
+   if(x>=314&&x<332)c(x,10,128,HARD);
+   if(x>=226&&x<424)c(x,(x<262?74:130)+t*.2,150+f);
+   if(x>=152&&x<226)c(x,72+t,112+f);
+   if(x>=16&&x<122)c(x,74+t,112+f)}
+  chasm(430,466,90,c)},
+ props(prop,cry){prop(560,116,154);prop(350,78,118);prop(172,78,116);prop(60,80,116);cry(520,153,0);cry(402,117,2);cry(300,153,1);cry(212,115,0);cry(100,115,1)},steps:[]},
+{ // 12 : le cœur de la montagne, tout à la fois
+ lift:[40,26],exit:[604,90],pools:[[160,198],[500,536]],cracks:[[130,160,12,76]],tint:[.95,.8,1.25],stock:{tunnel:3,hole:3,ladder:3,bridge:3,block:2,torch:4},
+ carve(c){
+  for(let x=10;x<630;x++){const f=n1(x+1040,17)*2-1,t=n1(x+730,13)*6-3;
+   if(x>=16&&x<130)c(x,13+t*.3,46+f);
+   if(x>=160&&x<332)c(x,13+t*.3,46+f);
+   if(x>=198&&x<268)c(x,46+f,58,HARD);
+   if(x>=332&&x<350)c(x,10,122,HARD);
+   if(x>=240&&x<470)c(x,(x<440?112:72)+t*.3,144+f);
+   if(x>=470&&x<560)c(x,70+t,108+f);
+   if(x>=582&&x<622)c(x,74+t,108+f)}
+  chasm(160,198,30,c);chasm(500,536,90,c)},
+ props(prop,cry){prop(70,16,50);prop(282,16,50);prop(280,116,148);prop(390,116,148);cry(110,49,0);cry(320,49,2);cry(262,147,1);cry(452,147,0);cry(548,111,2)},steps:[]}];
+// Difficulté (0 facile .. 3 expert), coffre [x, hauteur de départ], fossiles, chauves-souris.
+const EXTRA=[
+ {c:[366,126],f:[['rex',100,36],['ammonite',285,56],['oeufs',440,139]],b:[70,240,400]},
+ {c:[240,88],f:[['ammonite',152,50],['poisson',330,86],['os',272,88],['crane',432,52]],b:[90,286,490]},
+ {c:[102,40],f:[['crane',246,50],['rex',118,38],['poisson',250,122]],b:[300,150,330]},
+ {c:[614,34],f:[['rex',352,24],['ammonite',165,116],['oeufs',310,97]],b:[560,360,70]},
+ {c:[26,130],f:[['poisson',126,128],['rex',200,78],['ammonite',528,56],['oeufs',471,73]],b:[120,250,470,580]},
+ {c:[246,114],f:[['crane',130,36],['ammonite',248,78],['rex',318,88],['poisson',400,152]],b:[60,240,350]},
+ {c:[346,40],f:[['rex',66,28],['ammonite',204,44],['crane',485,78],['poisson',420,76]],b:[120,310,440,570]},
+ {c:[74,124],f:[['poisson',250,30],['rex',170,118],['ammonite',425,132],['oeufs',540,149]],b:[80,200,290,340,520]},
+ {c:[412,120],f:[['crane',283,68],['os',200,122],['ammonite',392,122],['poisson',104,76]],b:[350,100,270]},
+ {c:[247,116],f:[['ammonite',109,42],['poisson',240,84],['rex',522,62],['crane',448,40]],b:[60,320,410,500]},
+ {c:[614,128],f:[['rex',340,80],['poisson',548,124],['crane',137,90],['os',270,140]],b:[560,460,380,180,60]},
+ {c:[250,122],f:[['crane',145,26],['rex',372,116],['ammonite',216,30],['ammonite',572,86],['oeufs',300,143]],b:[90,240,310,420,480]}];
+EXTRA.forEach((e,i)=>Object.assign(LEVELS[i],e,{d:i/3|0}));
 const STEPS=()=>LEVELS[lv].steps;
 function openHint(i,m){hint={i,m,job:STEPS()[i].job};if(m.x<cam.x+20||m.x+Math.min(110,cam.w*.45)>Math.min(W,cam.x+cam.w))lookAt(m,.4);ui();beep(520,.1,'triangle',700)}
 function tipsCheck(){if(!tips||hint)return;
@@ -330,7 +449,7 @@ function tipsCheck(){if(!tips||hint)return;
 for(let i=step;i<STEPS().length;i++){if(STEPS()[i].now)continue;const m=STEPS()[i].who();if(m){step=i;return openHint(i,m)}}}
 function tipDone(j){if(!hint||hint.job!==j)return;if(hint.i<0){hint=null;return ui()}const n=hint.i+1;hint=null;step=n;if(STEPS()[n]?.now){const m=STEPS()[n].who();if(m)openHint(n,m);else step=n+1}ui()}
 function sim(){
- tick++;
+ tick++;decor();
  if(spawned<TOTAL&&tick%SPAWN===40){M.push({x:LIFT.x,y:LIFT.y,dir:LV.dir||1,s:'walk',t:0,c:spawned%4});spawned++;ui()}
  for(const m of M)upd(m);for(const t of torches)torchStep(t);
  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l--}parts=parts.filter(p=>p.l>0);
@@ -342,7 +461,7 @@ const bestKey=n=>'best-'+(n+1),best=n=>+store.load(bestKey(n),0)||0,starsFor=n=>
 function finish(){
  if(mode!=='play')return;mode='end';hint=null;const t=TXT[lang],n=starsFor(saved),b=Math.max(saved,best(lv));store.save(bestKey(lv),b);store.persist();$('bNext').hidden=!n||lv+1>=LEVELS.length;
  $('endH').textContent=n?t.win:t.lose;[...$('stars').children].forEach((e,i)=>e.className=i<n?'on':'');
- $('endP').textContent=t.res(saved)+(n===0?t.need:n<3?t.next((n===1?16:20)-saved):'')+(b>saved?t.best(b):'');$('end').hidden=false;ui();E.announce($('endH').textContent+' '+$('endP').textContent);if(n)E.haptic('success');
+ $('endP').textContent=t.res(saved)+(n===0?t.need:n<3?t.next((n===1?16:20)-saved):'')+(b>saved?t.best(b):'')+' '+(chest.open?t.gemY:t.gemN);$('end').hidden=false;ui();E.announce($('endH').textContent+' '+$('endP').textContent);if(n){E.haptic('success');if(!E.reduceMotion)for(let i=0;i<70+n*40;i++)conf.push({x:vw*Math.random(),y:-20-Math.random()*vh*.7,vx:(Math.random()-.5)*1.6,vy:1+Math.random()*2,a:Math.random()*6,w:(Math.random()-.5)*.3,c:['#ffd166','#ff6b57','#6be0ff','#7fd08a','#c79bff'][i%5]})}
  if(n)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',f,.08),i*130));
 }
 /* ---------- Ordres ---------- */
@@ -426,8 +545,13 @@ function draw(now){
  // sortie
  {const x=EXIT.x,y=EXIT.y;B(x-13,y-24,26,24,'#8d5b3c');B(x-15,y-27,30,4,'#c9853f');B(x-9,y-20,18,20,'#ffe7a3');B(x-6,y-17,12,17,'#fff8dc');B(x-13,y-24,1,24,'#b87d52');B(x+17,y-18,1,18,'#8d5b3c');B(x+15,y-22,5,6,'#ffd166');}
  for(const l of ladders){const h=l.bot-l.top+3;B(Math.round(l.x)-2,l.top-3,1,h,'#c9853f');B(Math.round(l.x)+2,l.top-3,1,h,'#c9853f');for(let y=l.top;y<l.bot;y+=4)B(Math.round(l.x)-1,y,3,1,'#f0b878')}
+ {const x=chest.x,y=chest.y,o=chest.open;B(x-7,y-7,14,7,'#8a4b2a');B(x-7,y-7,14,1,'#b9713f');B(x-7,y-4,14,1,'#ffd166');B(x-7,y-7,1,7,'#5e3019');B(x+6,y-7,1,7,'#5e3019');
+  if(o){B(x-7,y-13,14,3,'#8a4b2a');B(x-7,y-13,14,1,'#b9713f');B(x-6,y-10,12,3,'#3b1e12');B(x-5,y-9,10,3,'#ffd166');B(x-3,y-10,2,1,'#fff0b0');B(x+2,y-10,2,2,'#ff6b9d')}
+  else{B(x-7,y-10,14,3,'#a45c33');B(x-6,y-11,12,1,'#b9713f');B(x-1,y-6,3,4,'#ffd166');B(x,y-5,1,2,'#5e3019')}}
  for(const m of M)if(m.s!=='gone')miner(m);
  s2.drawImage(terr,0,0);
+ for(const b of bats){const x=Math.round(b.x),y=Math.round(b.y);if(!b.t){B(x-2,y,4,5,'#7d5fa8');B(x-3,y+1,1,3,'#5b4382');B(x+2,y+1,1,3,'#5b4382');B(x-1,y+4,1,1,'#ffe28a');B(x+1,y+4,1,1,'#ffe28a')}
+  else if(b.t<400){const u=(b.t>>2)%2;B(x-1,y,3,4,'#9a7cc8');B(x-1,y+1,1,1,'#ffe28a');B(x+1,y+1,1,1,'#ffe28a');B(x-6,y+(u?-2:1),5,2,'#7d5fa8');B(x+2,y+(u?-2:1),5,2,'#7d5fa8')}}
  // eau
  for(const[a,b]of LV.pools)for(let x=a-6;x<b+6;x++)if(!solid(x,WATER)){const o=Math.round(Math.sin(x*.35+now/400));s2.fillStyle='#2f7fa8';s2.fillRect(x,WATER+o,1,168-WATER-o);s2.fillStyle='#8fe3f5';s2.fillRect(x,WATER+o,1,1)}
  for(const t of torches)if(!t.out){const f=(now/90|0)%3;B(t.x-1,t.y-3,2,4,'#a06a45');B(t.x-2,t.y-7,4,4,'#ff8c3a');B(t.x-1,t.y-8-f,2,4,'#ffe28a')}
@@ -447,10 +571,22 @@ function draw(now){
  g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(0,0,W,H); // sinon un liseré au bord du monde
  for(const m of M)if(m.q&&m.s!=='gone'){const x=m.x-6,y=m.y-35;g.fillStyle='#fff6e0';g.fillRect(x-1,y-1,14,14);g.fillRect(m.x-1,y+13,2,2);g.fillStyle='#2b2a4c';g.fillRect(x,y,12,12);g.imageSmoothingEnabled=false;g.drawImage($('j-'+m.q).firstChild,x+1,y+1,10,10)}
  for(const m of M)if(m.no&&m.s!=='gone'){const x=m.x-6,y=m.y-35;g.fillStyle='#ff6b57';g.fillRect(x-1,y-1,14,14);g.fillRect(m.x-1,y+13,2,2);g.fillStyle='#2b2a4c';g.fillRect(x,y,12,12);for(const[c,q]of[['#dfe8ff',[6,1,3,5,3,11,6,11]],['#8d99dc',[6,1,9,5,9,11,6,11]]]){g.fillStyle=c;g.beginPath();for(let k=0;k<8;k+=2)g.lineTo(x+q[k],y+q[k+1]);g.fill()}g.strokeStyle='#ff3b2f';g.lineWidth=2;g.beginPath();g.moveTo(x+2,y+2);g.lineTo(x+10,y+10);g.moveTo(x+10,y+2);g.lineTo(x+2,y+10);g.stroke()}
+ // des yeux dans le noir, qui disparaissent dès qu'une lampe approche
+ for(const e of eyes){const i=(e.y>>1)*LW+(e.x>>1);if(seen[i]||mode==='start'||Math.sin(now/900+e.p)>.93||Math.sin(now/2600+e.p*3)<-.2)continue;g.fillStyle='#ffe9a0';g.fillRect(e.x-4,e.y,3,3);g.fillRect(e.x+2,e.y,3,3);const o=Math.sin(now/1300+e.p)>0?1:0;g.fillStyle='#1b1a35';g.fillRect(e.x-4+o,e.y+1,2,2);g.fillRect(e.x+2+o,e.y+1,2,2)}
+ if(chest.open&&chest.open<150){g.globalAlpha=Math.min(1,(150-chest.open)/40);g.font='700 13px "Pixelify Sans",Fredoka,sans-serif';g.textAlign='center';const y=chest.y-18-chest.open*.09;g.lineWidth=4;g.strokeStyle='#1b1a35';g.strokeText(TXT[lang].gem,chest.x,y);g.fillStyle='#ffd166';g.fillText(TXT[lang].gem,chest.x,y);g.globalAlpha=1}
  const arrow=(m,c)=>{const y=m.y-22-Math.abs(Math.sin(now/220))*4;g.fillStyle=c;g.beginPath();g.moveTo(m.x-5,y-7);g.lineTo(m.x+5,y-7);g.lineTo(m.x,y);g.fill()};
  if(hint?.m)arrow(hint.m,'#ff6b57');
  const T=drag&&!drag.moved&&drag.hit?.[0];if(T){g.strokeStyle='#fff';g.lineWidth=1.2;g.beginPath();g.arc(T.x,T.y-7,12,0,7);g.stroke()}
+ banner(now);
  if(paused&&mode==='play'&&!hint){g.setTransform(dpr,0,0,dpr,0,0);g.strokeStyle='#ffd166';g.lineWidth=6;g.strokeRect(3,3,vw-6,vh-6)}
+}
+// nom du niveau au départ, confettis à l'arrivée (en pixels d'écran)
+const DCOL=['#7fd08a','#ffd166','#ff9f5a','#ff6b57'];
+function banner(now){
+ g.setTransform(dpr,0,0,dpr,0,0);
+ if(mode==='play'&&tick<150&&tick>0&&!hint){const t=TXT[lang];g.globalAlpha=Math.min(1,tick/12,(150-tick)/30);g.textAlign='center';const y=vh*.8;g.fillStyle='#0b0e22d9';g.fillRect(vw/2-130,y-34,260,64);g.fillStyle='#fff6e0';g.font='700 24px "Pixelify Sans",Fredoka,sans-serif';g.fillText(t.level+' '+(lv+1),vw/2,y-6);g.fillStyle=DCOL[LV.d];g.font='500 17px Fredoka,sans-serif';g.fillText(t.diff[LV.d],vw/2,y+18);g.globalAlpha=1}
+ for(const c of conf){c.x+=c.vx;c.y+=c.vy;c.vy+=.05;c.a+=c.w;g.save();g.translate(c.x,c.y);g.rotate(c.a);g.fillStyle=c.c;g.fillRect(-4,-2.5,8,5);g.restore()}
+ conf=conf.filter(c=>c.y<vh+20);
 }
 function clampCam(){const a=vw/cam.s,b=vh/cam.s;cam.x=a>=W?(W-a)/2:Math.max(0,Math.min(W-a,cam.x));cam.y=b>=H?(H-b)/2:Math.max(0,Math.min(H-b,cam.y))}
 /* ---------- Commandes ---------- */
@@ -512,7 +648,7 @@ function ui(){
  for(const j of JOBS){const b=$('j-'+j);b.children[1].textContent=t[j];b.children[2].textContent=stock[j];b.className=(job===j?'on ':'')+(hint?.job===j&&job!==j?'want':'');b.disabled=mode!=='play'||!stock[j];b.setAttribute('aria-pressed',job===j)}
  const p=$('j-pause'),st=paused||hint;icon(p.firstChild,st?'go':'pause');p.children[1].textContent=st?t.go:t.pause;p.disabled=mode!=='play';
  const f=$('j-fast');f.children[1].textContent=t.fast;f.className='ctl'+(fast?' on':'');f.disabled=mode!=='play';f.setAttribute('aria-pressed',fast);
- zoomUi();$('lvls').innerHTML=LEVELS.map((_,i)=>`<button class="go" id="lv${i+1}" aria-label="${t.level} ${i+1}" data-n="${i}">${i+1}<span class="st">${[1,2,3].map(k=>`<i class="${starsFor(best(i))>=k?'on':''}"></i>`).join('')}</span></button>`).join('');$('hud').className=mode==='play'&&saved>=NEED?'fin':'';
+ zoomUi();$('lvls').innerHTML=t.diff.map((n,d)=>`<div class="grp" style="--d:${DCOL[d]}"><span class="gl"><i>${'<b></b>'.repeat(d+1)}</i>${n}</span>${LEVELS.map((l,i)=>l.d!==d?'':`<button class="go" id="lv${i+1}" aria-label="${t.level} ${i+1}, ${n}" data-n="${i}">${i+1}${store.load('coffre-'+(i+1),false)?'<em></em>':''}<span class="st">${[1,2,3].map(k=>`<i class="${starsFor(best(i))>=k?'on':''}"></i>`).join('')}</span></button>`).join('')}</div>`).join('');$('hud').className=mode==='play'&&saved>=NEED?'fin':'';
  $('hintX').textContent=hint?.i===-2?t.ok:t.skip;$('hint').hidden=!hint;if(hint)$('hintT').textContent=hint.i===-2?t.intro[lv]:hint.i<0?t.stuck:t.h[lv][hint.i];$('bEnd').hidden=!(mode==='play'&&saved>=NEED);
 }
 /* ---------- Boucle ---------- */
@@ -534,5 +670,5 @@ fit();for(const t of[window,window.visualViewport])t?.addEventListener('resize',
 for(const e of['orientationchange','pageshow','focus'])addEventListener(e,()=>{fit();setTimeout(fit,300)});
 document.addEventListener('visibilitychange',fit);
 new ResizeObserver(size).observe($('stage'));size();requestAnimationFrame(loop);
-window.minelings={get s(){return{lv,bridges,EXIT,M,saved,lost,spawned,hint,mode,stock,tick,torches,cam,paused,ladders}},set job(j){job=j},tapFor,at,climbTop,setJob,sim,assign,front};
+window.minelings={get s(){return{lv,chest,bridges,EXIT,M,saved,lost,spawned,hint,mode,stock,tick,torches,cam,paused,ladders}},set job(j){job=j},tapFor,at,climbTop,scene:sc,setJob,sim,assign,front};
 }

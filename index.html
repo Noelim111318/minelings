@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Minelings</title>
-<meta name="claude:search" content="Minelings, a pixel-art puzzle game in the spirit of save-the-crowd classics. Little miners with headlamps walk through a dark cave that is only revealed where their lamps shine. The player gives them jobs (tunnel, hole, ladder, bridge, block, torch) to bring at least 12 of 20 to the exit. Six playable levels, touch or mouse, in French and English.">
+<meta name="claude:search" content="Minelings, a pixel-art puzzle game in the spirit of save-the-crowd classics. Little miners with headlamps walk through a dark cave that is only revealed where their lamps shine. The player gives them jobs (tunnel, hole, ladder, bridge, block, torch) to bring at least 12 of 20 to the exit. Twelve playable levels from easy to expert, with hidden treasure chests and dinosaur fossils, touch or mouse, in French and English.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Guide de petits mineurs dans une grotte noire : ils n'éclairent que devant eux.">
 <meta name="theme-color" content="#0b0e22">
-<meta name="app-version" content="v1.1.2">
+<meta name="app-version" content="v1.2.0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -61,7 +61,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .go{min-height:56px;padding:0 32px;border-radius:10px;background:var(--lamp);color:#1b1a35;font-size:24px;font-weight:700;box-shadow:0 5px 0 #b97a22}
 .go:active{transform:translateY(4px);box-shadow:0 1px 0 #b97a22}
 .row{display:flex;gap:12px;justify-content:center}
-#lvls{display:grid;grid-template-columns:repeat(3,84px)}#lvls .go{padding:6px 0 8px;min-height:58px;font-size:24px;line-height:1}
+#lvls{display:grid;gap:8px}.grp{display:grid;grid-template-columns:92px repeat(3,72px);gap:8px;align-items:center}
+.gl{font-size:16px;text-align:left;color:var(--d);display:grid;gap:3px}.gl i{display:flex;gap:3px}.gl b{width:12px;height:6px;border-radius:2px;background:var(--d)}
+#lvls .go{position:relative;padding:5px 0 7px;min-height:50px;font-size:22px;line-height:1;background:var(--d);box-shadow:0 4px 0 #0006}
+.go em{position:absolute;right:6px;top:6px;width:12px;height:12px;background:#fff;transform:rotate(45deg) scale(.8);border:2px solid #1b1a35}
+@media(max-height:900px){#start>p:not(#install-hint){display:none}}
+@media(min-aspect-ratio:1/1) and (max-height:600px){#lvls{grid-template-columns:1fr 1fr;gap:4px 14px}.grp{grid-template-columns:repeat(3,52px);gap:3px 6px}.gl{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:14px}#lvls .go{min-height:46px;font-size:19px;padding:3px 0 5px}#lvls .st{margin-top:3px;gap:2px}#lvls .st i{width:13px;height:13px}.over#start{padding-left:38%}}
 @media(max-height:430px){#start{gap:7px;padding-block:4px}#start>p:not(#install-hint){display:none}}
 .st{display:flex;gap:4px;justify-content:center;margin-top:6px}.st i{width:16px;height:16px;background:#1b1a3533;clip-path:polygon(50% 0,63% 35%,100% 38%,71% 61%,81% 98%,50% 77%,19% 98%,29% 61%,0 38%,37% 35%)}.st i.on{background:#1b1a35}
 #end .mini{background:var(--rock2);padding:0 18px}
@@ -85,7 +90,7 @@ a.mini{display:grid;place-items:center;color:#b9b6d8;font-size:14px;text-decorat
 <button class="mini edge" id="eL" hidden><i></i><b></b></button><button class="mini edge" id="eR" hidden><i></i><b></b></button>
 <button class="mini edge" id="bZoom" hidden></button>
 <div id="hint" role="status" hidden><p id="hintT"></p><button id="hintX" data-t="skip"></button></div>
-<div class="over" id="start"><h1>Minelings</h1><p data-t="pitch"></p><div class="row" id="lvls"></div><div class="row"><button class="mini" id="bLang"></button><span id="install-row" hidden><button class="mini" id="install-btn" type="button" data-t="install"></button><button class="mini" id="install-dismiss" type="button" data-t="later"></button></span><button class="mini" id="install-link" type="button" data-t="install" hidden></button><a class="mini" id="app-version" href="diag.html">v1.1.2</a></div><p id="install-hint" role="status" hidden></p></div>
+<div class="over" id="start"><h1>Minelings</h1><p data-t="pitch"></p><div class="row" id="lvls"></div><div class="row"><button class="mini" id="bLang"></button><span id="install-row" hidden><button class="mini" id="install-btn" type="button" data-t="install"></button><button class="mini" id="install-dismiss" type="button" data-t="later"></button></span><button class="mini" id="install-link" type="button" data-t="install" hidden></button><a class="mini" id="app-version" href="diag.html">v1.2.0</a></div><p id="install-hint" role="status" hidden></p></div>
 <div class="over" id="end" hidden><h2 id="endH"></h2><div id="stars"><i></i><i></i><i></i></div><p id="endP"></p><button class="go" id="bNext" data-t="nextL"></button><div class="row"><button class="mini" id="bAgain" data-t="again"></button><button class="mini" id="bMenu2" data-t="menu"></button></div></div>
 </div>
 <style>

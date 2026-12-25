@@ -2,7 +2,7 @@
  * À chaque livraison : ./tools/bump-version.sh vX.Y.Z, puis ajouter ici tout nouveau fichier servi.
  */
 self.APP_SLUG = 'minelings';
-self.APP_VERSION = 'v1.1.2';
+self.APP_VERSION = 'v1.2.0';
 
 self.APP_SHELL = [
   './',
